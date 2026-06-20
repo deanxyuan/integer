@@ -1,0 +1,112 @@
+# integer — High-Performance Fixed-Point Math Library
+
+Header-only C/C++ library for deterministic fixed-point arithmetic.
+
+## Features
+
+- **Multiple Q formats**: Q1.15, Q16.16, Q8.24, Q32.32, Q64.64
+- **Generic C++ template**: `fx::fixed_point<BaseType, IntBits, FracBits>`
+- **Complete math library**: sqrt, sin, cos, atan2, exp, log, pow
+- **Saturating arithmetic**: optional overflow clamping
+- **SIMD batch operations**: SSE2/AVX2/NEON auto-detection
+- **Zero dependencies**: header-only, C11/C++14 compatible
+- **Cross-platform**: Linux, macOS, Windows (GCC, Clang, MSVC)
+
+## Quick Start
+
+### C
+
+```c
+#include "fx/fx.h"
+
+fx_q16 a = fx_q16_from_float(3.14f);
+fx_q16 b = fx_q16_from_float(2.0f);
+fx_q16 c = fx_q16_mul(a, b);
+printf("result: %f\n", fx_q16_to_float(c));
+```
+
+### C++
+
+```cpp
+#include "fx/fx.hpp"
+
+fx::q16 a = fx::q16::from_float(3.14f);
+fx::q16 b = fx::q16::from_float(2.0f);
+fx::q16 c = a * b;
+std::cout << c.to_float() << std::endl;
+```
+
+## Integration
+
+### CMake (subdirectory)
+
+```cmake
+add_subdirectory(integer)
+target_link_libraries(my_app PRIVATE fx::fx)
+```
+
+### CMake (FetchContent)
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(fx
+    GIT_REPOSITORY https://github.com/user/integer.git
+    GIT_TAG v1.0.0
+)
+FetchContent_MakeAvailable(fx)
+```
+
+### Direct copy
+
+Copy `include/fx/` into your project and add to include path.
+
+## API Reference
+
+### C Types
+
+| Type | Format | Range | Precision |
+|------|--------|-------|-----------|
+| `fx_q1_15` | Q1.15 | [-1, 1) | 3.05e-5 |
+| `fx_q16` | Q16.16 | [-32768, 32768) | 1.53e-5 |
+| `fx_q8_24` | Q8.24 | [-128, 128) | 5.96e-8 |
+| `fx_q32_32` | Q32.32 | [-2^31, 2^31) | 2.33e-10 |
+| `fx_q64_64` | Q64.64 | [-2^63, 2^63) | 5.42e-20 |
+
+### C++ Aliases
+
+`fx::q1_15`, `fx::q16`, `fx::q8_24`, `fx::q32_32`
+
+> Note: `fx_q64_64` uses a custom 128-bit struct (hi+lo) and is C-only.
+
+### Math Functions
+
+`sqrt`, `sin`, `cos`, `atan2`, `exp`, `log`, `pow`, `abs`, `lerp`, `min`, `max`, `clamp`
+
+### Saturating Arithmetic
+
+C: `fx_q16_add_sat`, `fx_q16_sub_sat`, `fx_q16_mul_sat`, `fx_q16_div_sat`
+
+C++: `a.add_sat(b)`, `a.sub_sat(b)`, `a.mul_sat(b)`, `a.div_sat(b)`
+
+### SIMD Batch Operations
+
+`fx_q16_add_array`, `fx_q16_mul_array`, `fx_q16_sqrt_array`, `fx_q16_sin_array`, `fx_q16_cos_array`
+
+## Building Tests
+
+```bash
+cmake -B build -DBUILD_TESTS=ON
+cmake --build build
+ctest --test-dir build
+```
+
+## Building Examples
+
+```bash
+cmake -B build -DBUILD_EXAMPLES=ON
+cmake --build build
+```
+
+## License
+
+BSD 3-Clause

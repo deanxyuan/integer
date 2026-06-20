@@ -1,0 +1,40 @@
+#pragma once
+
+/**
+ * @file fx.h
+ * @brief Integer 定点数库 - C 入口头文件
+ *
+ * 包含此头文件即可使用完整的 C API。
+ */
+
+/* 版本信息 */
+#define FX_VERSION_MAJOR 0
+#define FX_VERSION_MINOR 1
+#define FX_VERSION_PATCH 0
+
+/* 类型定义 */
+#include "types.h"
+
+/* Q1.15 运算 */
+#include "q1_15.h"
+
+/* Q16.16 运算 */
+#include "q16.h"
+
+/* Q8.24 运算 */
+#include "q8_24.h"
+
+/* Q32.32 运算 */
+#include "q32_32.h"
+
+/* Q64.64 运算 */
+#include "q64_64.h"
+
+/* 超越函数 */
+#include "math.h"
+
+/* 位操作 */
+#include "bit_ops.h"
+
+/* SIMD 批量运算 */
+#include "simd_ops.h"
