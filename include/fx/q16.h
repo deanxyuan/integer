@@ -37,6 +37,14 @@ typedef struct { int32_t raw; } fx_q16;
  *  常量
  * ============================================================================ */
 
+/* 三角函数/超越函数常用常量（raw 值，非 fx_q16 结构体） */
+/** pi in Q16.16 ≈ 3.14159 * 65536 = 205887 */
+#define FX_Q16_PI        205887
+/** 2*pi in Q16.16 */
+#define FX_Q16_2PI       411775
+/** pi/2 in Q16.16 */
+#define FX_Q16_HALF_PI   102944
+
 /* C99 compound literal vs C++ brace initialization */
 #ifdef __cplusplus
 /** 0.0 */

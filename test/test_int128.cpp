@@ -528,9 +528,9 @@ static void test_comparison()
     /* 同 hi 负数比较 lo */
     fx::fx_int128 i(-1, -100);
     fx::fx_int128 j(-1, -50);
-    /* lo 为负时，(uint64_t)(-100) > (uint64_t)(-50)，所以 i > j */
-    TEST(i > j, "(-1,-100) > (-1,-50) unsigned lo compare");
-    TEST(j < i, "(-1,-50) < (-1,-100)");
+    /* lo 为负时，(uint64_t)(-100) = 0x...9C < (uint64_t)(-50) = 0x...CE，所以 i < j */
+    TEST(i < j, "(-1,-100) < (-1,-50) unsigned lo compare");
+    TEST(j > i, "(-1,-50) > (-1,-100)");
 }
 
 /* ============================================================================
@@ -572,11 +572,11 @@ static void test_boundary()
     TEST(r.hi == INT64_MIN, "max+1 wraps hi to INT64_MIN");
     TEST(r.lo == 0,         "max+1 lo == 0");
 
-    /* INT64_MIN 边界减法下溢 */
+    /* INT64_MIN 边界减法下溢: -2^127 - 1 wraps to 2^127 - 1 = {INT64_MAX, UINT64_MAX} */
     fx::fx_int128 h(INT64_MIN, 0);
     fx::fx_int128 i(0, 1);
     r = h - i;
-    TEST(r.hi == INT64_MIN, "min-1 hi == INT64_MIN");
+    TEST(r.hi == INT64_MAX, "min-1 hi wraps to INT64_MAX");
     TEST(r.lo == -1,        "min-1 lo == -1 (UINT64_MAX)");
 }
 

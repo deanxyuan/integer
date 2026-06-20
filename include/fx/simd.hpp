@@ -22,8 +22,17 @@ extern "C" {
 #endif
 
 #include <cstddef>
+#include <type_traits>
 
 namespace fx {
+
+/* ABI 兼容性检查：确保 C++ q16 和 C fx_q16 的内存布局一致 */
+static_assert(sizeof(q16) == sizeof(fx_q16),
+              "q16 and fx_q16 must have the same size for C/C++ ABI compatibility");
+static_assert(std::is_standard_layout<q16>::value,
+              "q16 must be a standard-layout type for C/C++ ABI compatibility");
+static_assert(alignof(q16) == alignof(fx_q16),
+              "q16 and fx_q16 must have the same alignment for C/C++ ABI compatibility");
 
 /**
  * Q16.16 批量加法。

@@ -17,10 +17,12 @@
 #include <intrin.h>
 #endif
 
+#ifdef __cplusplus
 namespace fx {
+#endif
 
 /* ============================================================================
- *  fx_clz32 / fx_clz64 — Count Leading Zeros
+ *  clz32 / clz64 — Count Leading Zeros
  *
  *  返回值范围: [0, 32] / [0, 64]
  *  注意: 输入为 0 时行为未定义（与 __builtin_clz 一致）
@@ -33,7 +35,7 @@ namespace fx {
  * @return 最高有效位之前的零的个数，范围 [0, 31]
  * @note x == 0 时结果未定义
  */
-static inline int fx_clz32(uint32_t x)
+static inline int clz32(uint32_t x)
 {
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_clz(x);
@@ -60,7 +62,7 @@ static inline int fx_clz32(uint32_t x)
  * @return 最高有效位之前的零的个数，范围 [0, 63]
  * @note x == 0 时结果未定义
  */
-static inline int fx_clz64(uint64_t x)
+static inline int clz64(uint64_t x)
 {
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_clzll(x);
@@ -91,7 +93,7 @@ static inline int fx_clz64(uint64_t x)
 }
 
 /* ============================================================================
- *  fx_ctz32 / fx_ctz64 — Count Trailing Zeros
+ *  ctz32 / ctz64 — Count Trailing Zeros
  *
  *  返回值范围: [0, 32] / [0, 64]
  *  注意: 输入为 0 时行为未定义（与 __builtin_ctz 一致）
@@ -104,7 +106,7 @@ static inline int fx_clz64(uint64_t x)
  * @return 最低有效位之后的零的个数，范围 [0, 31]
  * @note x == 0 时结果未定义
  */
-static inline int fx_ctz32(uint32_t x)
+static inline int ctz32(uint32_t x)
 {
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_ctz(x);
@@ -131,7 +133,7 @@ static inline int fx_ctz32(uint32_t x)
  * @return 最低有效位之后的零的个数，范围 [0, 63]
  * @note x == 0 时结果未定义
  */
-static inline int fx_ctz64(uint64_t x)
+static inline int ctz64(uint64_t x)
 {
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_ctzll(x);
@@ -162,7 +164,7 @@ static inline int fx_ctz64(uint64_t x)
 }
 
 /* ============================================================================
- *  fx_bsr32 / fx_bsr64 — Bit Scan Reverse
+ *  bsr32 / bsr64 — Bit Scan Reverse
  *
  *  返回最高有效位的位置（从 0 开始）。
  *  输入为 0 时返回 -1。
@@ -174,10 +176,10 @@ static inline int fx_ctz64(uint64_t x)
  * @param x 输入值
  * @return 最高有效位索引 [0, 31]，x == 0 时返回 -1
  */
-static inline int fx_bsr32(uint32_t x)
+static inline int bsr32(uint32_t x)
 {
     if (x == 0) return -1;
-    return 31 - fx_clz32(x);
+    return 31 - clz32(x);
 }
 
 /**
@@ -186,14 +188,14 @@ static inline int fx_bsr32(uint32_t x)
  * @param x 输入值
  * @return 最高有效位索引 [0, 63]，x == 0 时返回 -1
  */
-static inline int fx_bsr64(uint64_t x)
+static inline int bsr64(uint64_t x)
 {
     if (x == 0) return -1;
-    return 63 - fx_clz64(x);
+    return 63 - clz64(x);
 }
 
 /* ============================================================================
- *  fx_popcount32 / fx_popcount64 — Population Count
+ *  popcount32 / popcount64 — Population Count
  *
  *  返回值中置位（1）的个数。
  * ============================================================================ */
@@ -204,7 +206,7 @@ static inline int fx_bsr64(uint64_t x)
  * @param x 输入值
  * @return 二进制表示中 1 的个数，范围 [0, 32]
  */
-static inline int fx_popcount32(uint32_t x)
+static inline int popcount32(uint32_t x)
 {
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_popcount(x);
@@ -227,7 +229,7 @@ static inline int fx_popcount32(uint32_t x)
  * @param x 输入值
  * @return 二进制表示中 1 的个数，范围 [0, 64]
  */
-static inline int fx_popcount64(uint64_t x)
+static inline int popcount64(uint64_t x)
 {
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_popcountll(x);
@@ -251,7 +253,7 @@ static inline int fx_popcount64(uint64_t x)
 }
 
 /* ============================================================================
- *  fx_ffs32 / fx_ffs64 — Find First Set
+ *  ffs32 / ffs64 — Find First Set
  *
  *  返回最低置位位的位置（从 1 开始），与 POSIX ffs 语义一致。
  *  输入为 0 时返回 0。
@@ -263,13 +265,13 @@ static inline int fx_popcount64(uint64_t x)
  * @param x 输入值
  * @return 最低置位位的索引（从 1 开始），范围 [0, 32]；x == 0 时返回 0
  */
-static inline int fx_ffs32(uint32_t x)
+static inline int ffs32(uint32_t x)
 {
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_ffs(x);
 #else
     if (x == 0) return 0;
-    return fx_ctz32(x) + 1;
+    return ctz32(x) + 1;
 #endif
 }
 
@@ -279,14 +281,16 @@ static inline int fx_ffs32(uint32_t x)
  * @param x 输入值
  * @return 最低置位位的索引（从 1 开始），范围 [0, 64]；x == 0 时返回 0
  */
-static inline int fx_ffs64(uint64_t x)
+static inline int ffs64(uint64_t x)
 {
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_ffsll(x);
 #else
     if (x == 0) return 0;
-    return fx_ctz64(x) + 1;
+    return ctz64(x) + 1;
 #endif
 }
 
+#ifdef __cplusplus
 } // namespace fx
+#endif

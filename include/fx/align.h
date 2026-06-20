@@ -4,10 +4,11 @@
  *
  * Provides alignment, bit-ceil, bit-floor, and bit-width functions
  * modeled after C++20's <bit> header. All functions are
- * static inline constexpr and evaluate at compile time when
- * called with constant arguments.
+ * static inline FX_CONSTEXPR and evaluate at compile time when
+ * called with constant arguments (C++14+). On C++11 they degrade
+ * to plain inline functions.
  *
- * @note Requires C++14 or later (constexpr with local variables).
+ * @note Uses FX_CONSTEXPR macro: constexpr on C++14+, inline on C++11.
  */
 
 #pragma once
@@ -17,6 +18,14 @@
 #include <stdint.h>
 #include <type_traits>
 
+#if !defined(FX_CONSTEXPR)
+#if __cplusplus >= 201402L
+#define FX_CONSTEXPR constexpr
+#else
+#define FX_CONSTEXPR inline
+#endif
+#endif
+
 namespace fx {
 
 namespace detail {
@@ -25,7 +34,7 @@ namespace detail {
  * Internal constexpr CLZ for 32-bit values.
  * Binary-search cascade (5 steps). Handles x == 0 (returns 32).
  */
-static inline constexpr uint32_t constexpr_clz32(uint32_t x)
+static inline FX_CONSTEXPR uint32_t constexpr_clz32(uint32_t x)
 {
     if (x == 0) return 32;
     uint32_t n = 0;
@@ -41,7 +50,7 @@ static inline constexpr uint32_t constexpr_clz32(uint32_t x)
  * Internal constexpr CLZ for 64-bit values.
  * Binary-search cascade (6 steps). Handles x == 0 (returns 64).
  */
-static inline constexpr uint32_t constexpr_clz64(uint64_t x)
+static inline FX_CONSTEXPR uint32_t constexpr_clz64(uint64_t x)
 {
     if (x == 0) return 64;
     uint32_t n = 0;
@@ -57,7 +66,7 @@ static inline constexpr uint32_t constexpr_clz64(uint64_t x)
 } // namespace detail
 
 /* ============================================================================
- *  fx_is_pow2 — power-of-2 check
+ *  is_pow2 — power-of-2 check
  * ============================================================================ */
 
 /**
@@ -67,13 +76,13 @@ static inline constexpr uint32_t constexpr_clz64(uint64_t x)
  * @return true if x is a power of two (1, 2, 4, 8, ...), false otherwise.
  *         Returns false for x == 0.
  */
-static inline constexpr bool fx_is_pow2(uint64_t x)
+static inline FX_CONSTEXPR bool is_pow2(uint64_t x)
 {
     return x != 0 && (x & (x - 1)) == 0;
 }
 
 /* ============================================================================
- *  fx_align_up / fx_align_down — pow2 boundary alignment
+ *  align_up / align_down — pow2 boundary alignment
  * ============================================================================ */
 
 /**
@@ -87,10 +96,10 @@ static inline constexpr bool fx_is_pow2(uint64_t x)
  * @pre @p align must be a power of two. Behavior is undefined otherwise.
  */
 template <typename T>
-static inline constexpr T fx_align_up(T x, T align)
+static inline FX_CONSTEXPR T align_up(T x, T align)
 {
     static_assert(std::is_unsigned<T>::value,
-                  "fx_align_up requires an unsigned integer type");
+                  "align_up requires an unsigned integer type");
     return static_cast<T>((x + align - 1) & ~(align - 1));
 }
 
@@ -105,15 +114,15 @@ static inline constexpr T fx_align_up(T x, T align)
  * @pre @p align must be a power of two. Behavior is undefined otherwise.
  */
 template <typename T>
-static inline constexpr T fx_align_down(T x, T align)
+static inline FX_CONSTEXPR T align_down(T x, T align)
 {
     static_assert(std::is_unsigned<T>::value,
-                  "fx_align_down requires an unsigned integer type");
+                  "align_down requires an unsigned integer type");
     return static_cast<T>(x & ~(align - 1));
 }
 
 /* ============================================================================
- *  fx_bit_ceil32 / fx_bit_ceil64 — smallest pow2 >= x
+ *  bit_ceil32 / bit_ceil64 — smallest pow2 >= x
  * ============================================================================ */
 
 /**
@@ -126,7 +135,7 @@ static inline constexpr T fx_align_down(T x, T align)
  *         Returns 1 when x == 0 or x == 1.
  *         Returns 0 when x > 2^31 (overflow: cannot represent).
  */
-static inline constexpr uint32_t fx_bit_ceil32(uint32_t x)
+static inline FX_CONSTEXPR uint32_t bit_ceil32(uint32_t x)
 {
     if (x <= 1) return 1;
     if (x > (1u << 31)) return 0; // overflow: no representable power of two
@@ -143,7 +152,7 @@ static inline constexpr uint32_t fx_bit_ceil32(uint32_t x)
  *         Returns 1 when x == 0 or x == 1.
  *         Returns 0 when x > 2^63 (overflow: cannot represent).
  */
-static inline constexpr uint64_t fx_bit_ceil64(uint64_t x)
+static inline FX_CONSTEXPR uint64_t bit_ceil64(uint64_t x)
 {
     if (x <= 1) return 1;
     if (x > (1ull << 63)) return 0; // overflow: no representable power of two
@@ -151,7 +160,7 @@ static inline constexpr uint64_t fx_bit_ceil64(uint64_t x)
 }
 
 /* ============================================================================
- *  fx_bit_floor32 / fx_bit_floor64 — largest pow2 <= x
+ *  bit_floor32 / bit_floor64 — largest pow2 <= x
  * ============================================================================ */
 
 /**
@@ -162,7 +171,7 @@ static inline constexpr uint64_t fx_bit_ceil64(uint64_t x)
  * @param x Input value.
  * @return Largest power of two <= @p x. Returns 0 when x == 0.
  */
-static inline constexpr uint32_t fx_bit_floor32(uint32_t x)
+static inline FX_CONSTEXPR uint32_t bit_floor32(uint32_t x)
 {
     if (x == 0) return 0;
     return 1u << (31 - detail::constexpr_clz32(x));
@@ -176,14 +185,14 @@ static inline constexpr uint32_t fx_bit_floor32(uint32_t x)
  * @param x Input value.
  * @return Largest power of two <= @p x. Returns 0 when x == 0.
  */
-static inline constexpr uint64_t fx_bit_floor64(uint64_t x)
+static inline FX_CONSTEXPR uint64_t bit_floor64(uint64_t x)
 {
     if (x == 0) return 0;
     return 1ull << (63 - detail::constexpr_clz64(x));
 }
 
 /* ============================================================================
- *  fx_bit_width32 / fx_bit_width64 — bit width of x
+ *  bit_width32 / bit_width64 — bit width of x
  * ============================================================================ */
 
 /**
@@ -195,7 +204,7 @@ static inline constexpr uint64_t fx_bit_floor64(uint64_t x)
  * @return ceil(log2(x + 1)), i.e. the number of bits required
  *         to represent @p x. Returns 0 when x == 0.
  */
-static inline constexpr uint32_t fx_bit_width32(uint32_t x)
+static inline FX_CONSTEXPR uint32_t bit_width32(uint32_t x)
 {
     if (x == 0) return 0;
     return 32 - detail::constexpr_clz32(x);
@@ -210,7 +219,7 @@ static inline constexpr uint32_t fx_bit_width32(uint32_t x)
  * @return ceil(log2(x + 1)), i.e. the number of bits required
  *         to represent @p x. Returns 0 when x == 0.
  */
-static inline constexpr uint32_t fx_bit_width64(uint64_t x)
+static inline FX_CONSTEXPR uint32_t bit_width64(uint64_t x)
 {
     if (x == 0) return 0;
     return 64 - detail::constexpr_clz64(x);

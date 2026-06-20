@@ -45,22 +45,22 @@ struct fx_int128 {
     int64_t lo;
     int64_t hi;
 
-    fx_int128() : lo(0), hi(0) {}
-    fx_int128(int64_t v) : lo(v), hi(v < 0 ? -1 : 0) {}
-    fx_int128(int64_t h, int64_t l) : lo(l), hi(h) {}
+    constexpr fx_int128() : lo(0), hi(0) {}
+    constexpr fx_int128(int64_t v) : lo(v), hi(v < 0 ? -1 : 0) {}
+    constexpr fx_int128(int64_t h, int64_t l) : lo(l), hi(h) {}
 
     // ---- Arithmetic operators ----
 
     inline fx_int128 operator+(const fx_int128& rhs) const {
         uint64_t rlo = (uint64_t)lo + (uint64_t)rhs.lo;
-        int64_t rhi = hi + rhs.hi + (rlo < (uint64_t)lo ? 1 : 0);
-        return fx_int128(rhi, (int64_t)rlo);
+        uint64_t rhi = (uint64_t)hi + (uint64_t)rhs.hi + (rlo < (uint64_t)lo ? 1 : 0);
+        return fx_int128((int64_t)rhi, (int64_t)rlo);
     }
 
     inline fx_int128 operator-(const fx_int128& rhs) const {
         uint64_t rlo = (uint64_t)lo - (uint64_t)rhs.lo;
-        int64_t rhi = hi - rhs.hi - ((uint64_t)lo < (uint64_t)rhs.lo ? 1 : 0);
-        return fx_int128(rhi, (int64_t)rlo);
+        uint64_t rhi = (uint64_t)hi - (uint64_t)rhs.hi - ((uint64_t)lo < (uint64_t)rhs.lo ? 1 : 0);
+        return fx_int128((int64_t)rhi, (int64_t)rlo);
     }
 
     inline fx_int128 operator*(const fx_int128& rhs) const {
@@ -128,9 +128,9 @@ struct fx_int128 {
         {
             fx_int128 tmp = dvd;
             if (tmp.hi != 0) {
-                shift = 127 - fx_clz64((uint64_t)tmp.hi);
+                shift = 127 - clz64((uint64_t)tmp.hi);
             } else {
-                shift = 63 - fx_clz64((uint64_t)tmp.lo);
+                shift = 63 - clz64((uint64_t)tmp.lo);
             }
         }
 

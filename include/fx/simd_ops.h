@@ -14,6 +14,8 @@
 #pragma once
 
 #include "q16.h"
+#include "math_sqrt.h"
+#include "math_trig.h"
 #include "detail/simd.h"
 
 #include <stddef.h>

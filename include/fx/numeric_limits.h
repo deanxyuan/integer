@@ -155,38 +155,38 @@ public:
 
     // --- Extreme values ---
     // min(): smallest positive normalized value = 1 in raw = 2^(-FractionalBits)
-    static constexpr Fp min() noexcept {
+    static FX_CONSTEXPR Fp min() noexcept {
         return Fp::from_raw(1);
     }
     // lowest(): most negative value = BaseType::min() in raw
     //   For signed: -(2^(IntegerBits-1))
-    static constexpr Fp lowest() noexcept {
+    static FX_CONSTEXPR Fp lowest() noexcept {
         return Fp::from_raw(std::numeric_limits<BaseType>::min());
     }
     // max(): largest positive value = (BaseType::max()) in raw
     //   For signed: 2^(IntegerBits-1) - 2^(-FractionalBits)
-    static constexpr Fp max() noexcept {
+    static FX_CONSTEXPR Fp max() noexcept {
         return Fp::from_raw(std::numeric_limits<BaseType>::max());
     }
     // epsilon(): smallest increment = 1 step in raw = 2^(-FractionalBits)
-    static constexpr Fp epsilon() noexcept {
+    static FX_CONSTEXPR Fp epsilon() noexcept {
         return Fp::from_raw(1);
     }
     // round_error(): not meaningful for fixed-point, return half epsilon
-    static constexpr Fp round_error() noexcept {
+    static FX_CONSTEXPR Fp round_error() noexcept {
         return Fp::from_raw(1);
     }
     // --- Not-applicable values ---
-    static constexpr Fp infinity() noexcept {
+    static FX_CONSTEXPR Fp infinity() noexcept {
         return Fp::from_raw(0);
     }
-    static constexpr Fp quiet_NaN() noexcept {
+    static FX_CONSTEXPR Fp quiet_NaN() noexcept {
         return Fp::from_raw(0);
     }
-    static constexpr Fp signaling_NaN() noexcept {
+    static FX_CONSTEXPR Fp signaling_NaN() noexcept {
         return Fp::from_raw(0);
     }
-    static constexpr Fp denorm_min() noexcept {
+    static FX_CONSTEXPR Fp denorm_min() noexcept {
         return Fp::from_raw(0);
     }
 };
