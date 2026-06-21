@@ -78,6 +78,27 @@ Copy `include/fx/` into your project and add to include path.
 
 > Note: `fx_q64_64` uses a custom 128-bit struct (hi+lo) and is C-only.
 
+### Decimal Types (C)
+
+| Type | Format | Range | Precision |
+|------|--------|-------|-----------|
+| `fx_dec_n9_2` | NUMERIC(9,2) | ±9999999.99 | 0.01 |
+| `fx_dec_n18_2` | NUMERIC(18,2) | ±9999999999999999.99 | 0.01 |
+| `fx_dec_n18_4` | NUMERIC(18,4) | ±9999999999999.9999 | 0.0001 |
+| `fx_dec_n18_6` | NUMERIC(18,6) | ±999999999999.999999 | 0.000001 |
+| `fx_dec_n18_8` | NUMERIC(18,8) | ±9999999999.99999999 | 0.00000001 |
+| `fx_dec_n19_2` | NUMERIC(19,2) | ±10^17-0.01 | 0.01 |
+| `fx_dec_n19_4` | NUMERIC(19,4) | ±10^15-0.0001 | 0.0001 |
+| `fx_dec_n19_6` | NUMERIC(19,6) | ±10^13-0.000001 | 0.000001 |
+
+### Decimal Types (C++)
+
+`fx::decimal<Precision, Scale, Round>` template with predefined aliases:
+`fx::dec9_2`, `fx::dec18_2`, `fx::dec18_4`, `fx::dec18_6`, `fx::dec18_8`,
+`fx::dec19_2`, `fx::dec19_4`, `fx::dec19_6`.
+
+Rounding modes: `fx::rounding_mode::HALF_UP` (default), `HALF_EVEN`, `HALF_DOWN`, `TRUNCATE`, `CEILING`, `FLOOR`.
+
 ### Math Functions
 
 `sqrt`, `sin`, `cos`, `atan2`, `exp`, `log`, `pow`, `abs`, `lerp`, `min`, `max`, `clamp`

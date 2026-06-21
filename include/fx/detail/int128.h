@@ -244,6 +244,27 @@ struct fx_int128 {
 
     explicit operator int64_t() const { return lo; }
     explicit operator bool() const { return lo != 0 || hi != 0; }
+
+    // Convert to double (may lose precision for large values).
+    // Explicit so that implicit fx_int128 → double doesn't happen accidentally,
+    // but C-style casts and static_cast work.
+    explicit operator double() const {
+        bool neg = (hi < 0);
+        uint64_t abs_lo = (uint64_t)lo;
+        uint64_t abs_hi = (uint64_t)hi;
+        if (neg) {
+            abs_lo = ~abs_lo + 1;
+            abs_hi = ~abs_hi + (abs_lo == 0 ? 1 : 0);
+        }
+        double val;
+        if (abs_hi == 0) {
+            val = (double)(int64_t)abs_lo;
+        } else {
+            val = (double)(int64_t)abs_hi * 18446744073709551616.0
+                + (double)(uint64_t)abs_lo;
+        }
+        return neg ? -val : val;
+    }
 };
 
 #endif // !FX_HAS_INT128

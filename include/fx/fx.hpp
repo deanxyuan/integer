@@ -26,3 +26,6 @@ extern "C" {
 
 /* SIMD 批量运算 C++ API */
 #include "simd.hpp"
+
+/* 十进制定点数 C++ 模板 */
+#include "decimal.hpp"

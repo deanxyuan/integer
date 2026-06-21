@@ -115,6 +115,51 @@ static inline void fx_q16_sub_array(const fx_q16* a, const fx_q16* b,
  *    - AVX2: 使用 _mm256_mul_epi32 8-wide 处理
  * ============================================================================ */
 
+#if FX_HAS_SSE41
+
+/**
+ * Q16.16 批量乘法（SSE4.1 路径）。
+ * 使用 _mm_mul_epi32 做 32×32→64 有符号乘法，右移 16 位后打包回 int32。
+ */
+static inline void fx_q16_mul_array(const fx_q16* a, const fx_q16* b,
+                                     fx_q16* out, size_t count)
+{
+    size_t i = 0;
+
+    for (; i + 4 <= count; i += 4) {
+        __m128i va = _mm_loadu_si128((const __m128i*)(a + i));
+        __m128i vb = _mm_loadu_si128((const __m128i*)(b + i));
+
+        /* 偶数索引 (0, 2): 32×32→64 乘法 */
+        __m128i prod_even = _mm_mul_epi32(va, vb);
+
+        /* 奇数索引 (1, 3): shuffle 到偶数位置后乘法 */
+        __m128i va_odd = _mm_shuffle_epi32(va, _MM_SHUFFLE(2, 3, 0, 1));
+        __m128i vb_odd = _mm_shuffle_epi32(vb, _MM_SHUFFLE(2, 3, 0, 1));
+        __m128i prod_odd = _mm_mul_epi32(va_odd, vb_odd);
+
+        /* Q16.16 格式: 右移 16 位 */
+        prod_even = _mm_srli_epi64(prod_even, 16);
+        prod_odd  = _mm_srli_epi64(prod_odd, 16);
+
+        /* 打包: 取每个 64 位结果的低 32 位，交错合并 */
+        prod_even = _mm_shuffle_epi32(prod_even, _MM_SHUFFLE(0, 0, 2, 0));
+        prod_odd  = _mm_shuffle_epi32(prod_odd, _MM_SHUFFLE(0, 0, 2, 0));
+        prod_odd  = _mm_slli_epi64(prod_odd, 32);
+        __m128i vr = _mm_or_si128(prod_even, prod_odd);
+
+        _mm_storeu_si128((__m128i*)(out + i), vr);
+    }
+
+    /* 标量处理剩余元素 */
+    for (; i < count; i++) {
+        int64_t prod = (int64_t)a[i].raw * b[i].raw;
+        out[i].raw = (int32_t)(prod >> 16);
+    }
+}
+
+#else /* 标量回退 */
+
 /**
  * Q16.16 批量乘法（标量回退）。
  * out[i] = (a[i] * b[i]) >> 16
@@ -128,6 +173,8 @@ static inline void fx_q16_mul_array(const fx_q16* a, const fx_q16* b,
         out[i].raw = (int32_t)(prod >> 16);
     }
 }
+
+#endif /* FX_HAS_SSE41 */
 
 /* ============================================================================
  *  批量 sqrt

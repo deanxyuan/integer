@@ -38,3 +38,13 @@
 
 /* SIMD 批量运算 */
 #include "simd_ops.h"
+
+/* 十进制定点数 */
+#include "decimal/n9_2.h"
+#include "decimal/n18_2.h"
+#include "decimal/n18_4.h"
+#include "decimal/n18_6.h"
+#include "decimal/n18_8.h"
+#include "decimal/n19_2.h"
+#include "decimal/n19_4.h"
+#include "decimal/n19_6.h"

@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-06-21
+
+### Added
+
+- Decimal N(P,S) fixed-point types: C++ template `fx::decimal<P,S,R>` and C APIs for n9_2, n18_2, n18_4, n18_6, n18_8, n19_2, n19_4, n19_6
+- Decimal features: `std::numeric_limits`, `rescale()`, string conversions (from_str/to_str), 6 rounding modes (HALF_UP, HALF_EVEN, HALF_DOWN, TRUNCATE, CEILING, FLOOR)
+- Decimal math: `trunc()`, `round()`, `floor()`, `ceil()`
+- `std::hash` specialization for `fx::fixed_point<>` and `fx::decimal<>`
+- `operator<<` stream output for `fx::fixed_point<>` and `fx::decimal<>`
+- `bit_ops.h`: cross-platform clz, ctz, bsr, popcount, ffs (32/64-bit)
+- `align.h`: is_pow2, align_up, align_down, bit_ceil, bit_floor, bit_width (C++20-style)
+- `std::numeric_limits<fx::fixed_point<>>` and `std::numeric_limits<fx::fx_int128>` specializations
+- `fx_int128` extracted to standalone `detail/int128.h`
+- MSVC x64 `_umul128` intrinsic for 128-bit multiply
+- Endianness detection in platform.h
+- SSE4.1 batch multiplication for `fx_q16_mul_array`
+- 128-bit random stress tests
+- FX_DEBUG overflow assertion mechanism
+
+### Fixed
+
+- `fx::sub_array` wrapper added to simd.hpp (was missing despite C function existing)
+
 ## [0.1.0] - 2026-06-20
 
 ### Added

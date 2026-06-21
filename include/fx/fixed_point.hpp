@@ -160,3 +160,23 @@ using q8_24 = fixed_point<int32_t, 8, 24>;
 using q32_32 = fixed_point<int64_t, 32, 32>;
 
 } // namespace fx
+
+#include <functional>
+#include <ostream>
+
+namespace std {
+
+template <typename BaseType, int IntegerBits, int FractionalBits>
+struct hash<fx::fixed_point<BaseType, IntegerBits, FractionalBits>> {
+    size_t operator()(const fx::fixed_point<BaseType, IntegerBits, FractionalBits>& v) const noexcept {
+        return std::hash<BaseType>()(v.raw());
+    }
+};
+
+} // namespace std
+
+template <typename BaseType, int IntegerBits, int FractionalBits>
+std::ostream& operator<<(std::ostream& os, const fx::fixed_point<BaseType, IntegerBits, FractionalBits>& v) {
+    os << v.to_double();
+    return os;
+}

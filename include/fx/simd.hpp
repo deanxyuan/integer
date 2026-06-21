@@ -44,6 +44,15 @@ inline void add_array(const q16* a, const q16* b, q16* out, size_t count)
 }
 
 /**
+ * Q16.16 批量减法。
+ * out[i] = a[i] - b[i]
+ */
+inline void sub_array(const q16* a, const q16* b, q16* out, size_t count)
+{
+    fx_q16_sub_array((const fx_q16*)a, (const fx_q16*)b, (fx_q16*)out, count);
+}
+
+/**
  * Q16.16 批量乘法。
  * out[i] = (a[i] * b[i]) >> 16   （Q16.16 定点乘法）
  */

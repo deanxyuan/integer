@@ -65,6 +65,15 @@
 #  define FX_HAS_AVX2 1
 #endif
 
+/* MSVC 不定义 __SSE4_1__，需要手动检测 */
+#if !defined(FX_HAS_SSE41)
+#  if defined(__SSE4_1__)
+#    define FX_HAS_SSE41 1
+#  elif defined(FX_COMPILER_MSVC) && defined(_M_SSE) && _M_SSE >= 0x0401
+#    define FX_HAS_SSE41 1
+#  endif
+#endif
+
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
 #  define FX_HAS_NEON 1
 #endif

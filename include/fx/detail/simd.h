@@ -14,6 +14,10 @@
 #  include <emmintrin.h>
 #endif
 
+#if defined(FX_HAS_SSE41)
+#  include <smmintrin.h>
+#endif
+
 #if defined(FX_HAS_AVX2)
 #  include <immintrin.h>
 #endif
