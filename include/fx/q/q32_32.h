@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file q32_32.h
  * @brief Q32.32 定点数完整 C API
  *
@@ -65,7 +65,32 @@ typedef struct { int64_t raw; } fx_q32_32;
 #endif
 
 /* ============================================================================
- *  构造与转换
+ *  构造、转换、算术、位操作、取整
+ *
+ *  当 FX_HAS_INT128 可用时，使用 q_common.h 模板生成全部函数。
+ *  否则手动提供不依赖 128 位整数的函数子集。
+ * ============================================================================ */
+
+#if defined(FX_HAS_INT128)
+
+/* 使用 __int128 作为宽类型，模板生成全部算术/取整函数 */
+#undef  FX_Q_NAME
+#undef  FX_Q_INT_TYPE
+#define FX_Q_NAME       q32_32
+#define FX_Q_INT_TYPE   int64_t
+#define FX_Q_INT_BITS   64
+#define FX_Q_FRAC_BITS  32
+#define FX_Q_SCALE      (int64_t)4294967296
+#define FX_Q_FRAC_MASK  (int64_t)0xFFFFFFFF
+#define FX_Q_INT_MAX    INT64_MAX
+#define FX_Q_INT_MIN    INT64_MIN
+#define FX_Q_WIDE_TYPE  __int128
+#include "fx/detail/q_common.h"
+
+#else /* !FX_HAS_INT128 */
+
+/* ============================================================================
+ *  构造与转换（不依赖 128 位整数）
  * ============================================================================ */
 
 /**
@@ -144,7 +169,6 @@ static inline double fx_q32_32_to_double(fx_q32_32 x)
 
 /**
  * 转为 int64_t，截断小数部分（向零取整）。
- * 例:  3.75 → 3,  -3.75 → -3
  */
 static inline int64_t fx_q32_32_to_int(fx_q32_32 x)
 {
@@ -171,115 +195,21 @@ static inline fx_q32_32 fx_q32_32_sub(fx_q32_32 a, fx_q32_32 b)
     return r;
 }
 
-/* ============================================================================
- *  算术运算 — 乘除法（需要 128 位中间结果）
- * ============================================================================ */
-
-#if defined(FX_HAS_INT128)
-
-/**
- * 乘法: a * b
- * 使用 __int128 中间结果避免 64×64 溢出，再右移 32 位回到 Q32.32 格式。
- */
-static inline fx_q32_32 fx_q32_32_mul(fx_q32_32 a, fx_q32_32 b)
-{
-    fx_q32_32 r;
-    __int128 tmp = (__int128)a.raw * b.raw;
-    r.raw = (int64_t)((tmp + ((__int128)1 << 31)) >> 32);
-    return r;
-}
-
-/**
- * 除法: a / b
- * 将被除数左移 32 位到 __int128 中再做整数除法。
- *
- * 除零行为：
- *   - a == 0  → FX_Q32_32_ZERO
- *   - a >  0  → FX_Q32_32_MAX
- *   - a <  0  → FX_Q32_32_MIN
- * FX_DEBUG 模式下同时触发 assert。
- */
-static inline fx_q32_32 fx_q32_32_div(fx_q32_32 a, fx_q32_32 b)
-{
-#if FX_DEBUG
-    assert(b.raw != 0 && "fx_q32_32_div: division by zero");
-#endif
-
-    if (FX_UNLIKELY(b.raw == 0)) {
-        if (a.raw == 0) return FX_Q32_32_ZERO;
-        return (a.raw > 0) ? FX_Q32_32_MAX : FX_Q32_32_MIN;
-    }
-
-    fx_q32_32 r;
-    __int128 tmp = (__int128)a.raw << 32;
-    __int128 offset = (tmp ^ b.raw) >= 0 ? (b.raw / 2) : -(b.raw / 2);
-    r.raw = (int64_t)((tmp + offset) / b.raw);
-    return r;
-}
-
-/** 饱和乘法: clamp((__int128)a * b >> 32, MIN, MAX) */
-static inline fx_q32_32 fx_q32_32_mul_sat(fx_q32_32 a, fx_q32_32 b)
-{
-    __int128 result = (((__int128)a.raw * b.raw) + ((__int128)1 << 31)) >> 32;
-    fx_q32_32 r;
-    if (result > INT64_MAX) {
-        r.raw = INT64_MAX;
-    } else if (result < INT64_MIN) {
-        r.raw = INT64_MIN;
-    } else {
-        r.raw = (int64_t)result;
-    }
-    return r;
-}
-
-/**
- * 饱和除法: clamp(((__int128)a << 32) / b, MIN, MAX)
- *
- * 除零行为：
- *   - a == 0  → FX_Q32_32_ZERO
- *   - a >  0  → FX_Q32_32_MAX
- *   - a <  0  → FX_Q32_32_MIN
- * FX_DEBUG 模式下同时触发 assert。
- */
-static inline fx_q32_32 fx_q32_32_div_sat(fx_q32_32 a, fx_q32_32 b)
-{
-#if FX_DEBUG
-    assert(b.raw != 0 && "fx_q32_32_div_sat: division by zero");
-#endif
-
-    if (FX_UNLIKELY(b.raw == 0)) {
-        if (a.raw == 0) return FX_Q32_32_ZERO;
-        return (a.raw > 0) ? FX_Q32_32_MAX : FX_Q32_32_MIN;
-    }
-
-    __int128 tmp = (__int128)a.raw << 32;
-    __int128 offset = (tmp ^ b.raw) >= 0 ? (b.raw / 2) : -(b.raw / 2);
-    __int128 result = (tmp + offset) / b.raw;
-    fx_q32_32 r;
-    if (result > INT64_MAX) {
-        r.raw = INT64_MAX;
-    } else if (result < INT64_MIN) {
-        r.raw = INT64_MIN;
-    } else {
-        r.raw = (int64_t)result;
-    }
-    return r;
-}
-
-#else /* !FX_HAS_INT128 */
-
 /*
  * 无 128 位整数支持时，乘除法暂不可用。
  * 后续 SG-6 将补全软件实现（基于 fx_int128）。
  * 用户可通过 #if defined(FX_HAS_INT128) 在调用侧做条件编译。
  */
 
-#endif /* FX_HAS_INT128 */
+/** 一元取负: -a（无溢出检查，对 MIN 结果未定义） */
+static inline fx_q32_32 fx_q32_32_neg(fx_q32_32 a)
+{
+    fx_q32_32 r;
+    r.raw = -a.raw;
+    return r;
+}
 
-/**
- * 一元取负（饱和）: -a
- * 特殊情况：-FX_Q32_32_MIN 会溢出，饱和到 FX_Q32_32_MAX。
- */
+/** 饱和取负: -a（对 MIN 饱和到 MAX） */
 static inline fx_q32_32 fx_q32_32_neg_sat(fx_q32_32 a)
 {
     fx_q32_32 r;
@@ -291,21 +221,15 @@ static inline fx_q32_32 fx_q32_32_neg_sat(fx_q32_32 a)
     return r;
 }
 
-/**
- * 一元取负: -a
- * 注意：-FX_Q32_32_MIN 会溢出（结果仍为 INT64_MIN）。
- */
-static inline fx_q32_32 fx_q32_32_neg(fx_q32_32 a)
+/** 绝对值: |a|（无溢出检查，对 MIN 结果未定义） */
+static inline fx_q32_32 fx_q32_32_abs(fx_q32_32 a)
 {
     fx_q32_32 r;
-    r.raw = -a.raw;
+    r.raw = (a.raw < 0) ? -a.raw : a.raw;
     return r;
 }
 
-/**
- * 绝对值（饱和）: |a|
- * 特殊情况：|FX_Q32_32_MIN| 会溢出，饱和到 FX_Q32_32_MAX。
- */
+/** 饱和绝对值: |a|（对 MIN 饱和到 MAX） */
 static inline fx_q32_32 fx_q32_32_abs_sat(fx_q32_32 a)
 {
     fx_q32_32 r;
@@ -314,17 +238,6 @@ static inline fx_q32_32 fx_q32_32_abs_sat(fx_q32_32 a)
     } else {
         r.raw = (a.raw < 0) ? -a.raw : a.raw;
     }
-    return r;
-}
-
-/**
- * 绝对值: |a|
- * 注意：|FX_Q32_32_MIN| 会溢出（结果仍为 INT64_MIN）。
- */
-static inline fx_q32_32 fx_q32_32_abs(fx_q32_32 a)
-{
-    fx_q32_32 r;
-    r.raw = (a.raw < 0) ? -a.raw : a.raw;
     return r;
 }
 
@@ -364,24 +277,12 @@ static inline fx_q32_32 fx_q32_32_sub_sat(fx_q32_32 a, fx_q32_32 b)
 }
 
 /* ============================================================================
- *  比较运算、查询、工具函数（由 q_template.h 生成）
- * ============================================================================ */
-
-#undef  FX_Q_NAME
-#undef  FX_Q_INT_TYPE
-#define FX_Q_NAME    q32_32
-#define FX_Q_INT_TYPE int64_t
-#include "fx/detail/q_template.h"
-
-/* ============================================================================
  *  位操作
  * ============================================================================ */
 
 /**
  * 提取整数部分（含符号位）。
  * 使用算术右移，负数向负无穷取整。
- * 例:  3.75  →  3
- *      -3.75 → -4  （算术右移 = floor）
  */
 static inline int64_t fx_q32_32_integer_part(fx_q32_32 a)
 {
@@ -403,7 +304,6 @@ static inline int64_t fx_q32_32_fractional_part(fx_q32_32 a)
 
 /**
  * 向负无穷取整（floor）。
- * 例:  3.75 →  3.0,  -3.75 → -4.0
  */
 static inline fx_q32_32 fx_q32_32_floor(fx_q32_32 a)
 {
@@ -414,7 +314,7 @@ static inline fx_q32_32 fx_q32_32_floor(fx_q32_32 a)
 
 /**
  * 向正无穷取整（ceil）。
- * 例:  3.25 →  4.0,  -3.25 → -3.0
+ * 不使用 128 位中间结果，用溢出预检代替。
  */
 static inline fx_q32_32 fx_q32_32_ceil(fx_q32_32 a)
 {
@@ -422,18 +322,12 @@ static inline fx_q32_32 fx_q32_32_ceil(fx_q32_32 a)
     if ((a.raw & 0xFFFFFFFF) == 0) {
         r.raw = a.raw;
     } else if (a.raw > 0) {
-#if defined(FX_HAS_INT128)
-        __int128 result = (__int128)(a.raw & ~((int64_t)0xFFFFFFFF)) + ((__int128)1 << 32);
-        r.raw = (int64_t)result;
-#else
-        /* Overflow check: if base is > INT64_MAX - (1<<32), saturate */
         int64_t base = a.raw & ~((int64_t)0xFFFFFFFF);
         if (base > INT64_MAX - ((int64_t)1 << 32)) {
             r.raw = INT64_MAX;
         } else {
             r.raw = base + ((int64_t)1 << 32);
         }
-#endif
     } else {
         r.raw = a.raw & ~((int64_t)0xFFFFFFFF);
     }
@@ -441,37 +335,22 @@ static inline fx_q32_32 fx_q32_32_ceil(fx_q32_32 a)
 }
 
 /**
- * 四舍五入到最近整数（HALF_UP，即 0.5 向正无穷方向舍入）。
- * 例:  3.5  →  4.0,  3.49 →  3.0,  -3.5 → -3.0
+ * 四舍五入到最近整数（HALF_UP）。
+ * 不使用 128 位中间结果，用溢出预检代替。
  */
 static inline fx_q32_32 fx_q32_32_round(fx_q32_32 a)
 {
     fx_q32_32 r;
     if (a.raw >= 0) {
-#if defined(FX_HAS_INT128)
-        __int128 biased = (__int128)a.raw + ((__int128)1 << 31);
-        r.raw = (int64_t)(biased & ~((__int128)0xFFFFFFFF));
-        if (biased > INT64_MAX) {
-            r.raw = INT64_MAX & ~((int64_t)0xFFFFFFFF);
-        }
-#else
-        /* Pre-check: if a.raw > INT64_MAX - (1<<31), biased overflows */
         if (a.raw > INT64_MAX - ((int64_t)1 << 31)) {
             r.raw = INT64_MAX & ~((int64_t)0xFFFFFFFF);
         } else {
             int64_t biased = a.raw + ((int64_t)1 << 31);
             r.raw = biased & ~((int64_t)0xFFFFFFFF);
         }
-#endif
     } else {
         /* Exact integer: no rounding needed */
         if ((a.raw & 0xFFFFFFFF) == 0) return a;
-#if defined(FX_HAS_INT128)
-        __int128 biased = (__int128)a.raw - ((__int128)1 << 31);
-        r.raw = (int64_t)(biased & ~((__int128)0xFFFFFFFF));
-        if (biased & (int64_t)0xFFFFFFFF) r.raw += ((int64_t)1 << 32);
-#else
-        /* Pre-check: if a.raw < INT64_MIN + (1<<31), biased overflows */
         if (a.raw < INT64_MIN + ((int64_t)1 << 31)) {
             r.raw = INT64_MIN;
         } else {
@@ -479,14 +358,13 @@ static inline fx_q32_32 fx_q32_32_round(fx_q32_32 a)
             r.raw = biased & ~((int64_t)0xFFFFFFFF);
             if (biased & (int64_t)0xFFFFFFFF) r.raw += ((int64_t)1 << 32);
         }
-#endif
     }
     return r;
 }
 
 /**
  * 截断小数部分（向零取整）。
- * 例:  3.75 →  3.0,  -3.75 → -3.0
+ * 不使用 128 位中间结果，用溢出预检代替。
  */
 static inline fx_q32_32 fx_q32_32_trunc(fx_q32_32 a)
 {
@@ -494,17 +372,23 @@ static inline fx_q32_32 fx_q32_32_trunc(fx_q32_32 a)
     r.raw = a.raw & ~((int64_t)0xFFFFFFFF);
     /* Negative with fractional part: round toward zero */
     if (a.raw < 0 && (a.raw & 0xFFFFFFFF) != 0) {
-#if defined(FX_HAS_INT128)
-        __int128 result = (__int128)r.raw + ((__int128)1 << 32);
-        r.raw = (int64_t)result;
-#else
         if (r.raw > INT64_MAX - ((int64_t)1 << 32)) {
             r.raw = INT64_MAX;
         } else {
             r.raw += ((int64_t)1 << 32);
         }
-#endif
     }
     return r;
 }
 
+#endif /* FX_HAS_INT128 */
+
+/* ============================================================================
+ *  比较运算、查询、工具函数（由 q_template.h 生成）
+ * ============================================================================ */
+
+#undef  FX_Q_NAME
+#undef  FX_Q_INT_TYPE
+#define FX_Q_NAME    q32_32
+#define FX_Q_INT_TYPE int64_t
+#include "fx/detail/q_template.h"

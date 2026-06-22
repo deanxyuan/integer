@@ -261,11 +261,14 @@ public:
     FX_CONSTEXPR BaseType fractional_part() const { return raw_ & (((BaseType)1 << FractionalBits) - 1); }
 };
 
-// Predefined type aliases
-using q1_15 = fixed_point<int16_t, 1, 15>;
-using q16   = fixed_point<int32_t, 16, 16>;
-using q8_24 = fixed_point<int32_t, 8, 24>;
+// Predefined type aliases (underscore-separated integer.fractional style)
+using q1_15  = fixed_point<int16_t, 1, 15>;
+using q16_16 = fixed_point<int32_t, 16, 16>;
+using q8_24  = fixed_point<int32_t, 8, 24>;
 using q32_32 = fixed_point<int64_t, 32, 32>;
+
+// Backward-compatible alias (prefer q16_16 in new code)
+using q16 = q16_16;
 
 } // namespace fx
 

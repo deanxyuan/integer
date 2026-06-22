@@ -78,6 +78,25 @@ Copy `include/fx/` into your project and add to include path.
 
 > Note: `fx_q64_64` uses a custom 128-bit struct (hi+lo) and is C-only.
 
+### Headers
+
+| Header | Description |
+|--------|-------------|
+| `fx/fx.h` | C aggregate header (all Q-format types) |
+| `fx/fx.hpp` | C++ aggregate header |
+| `fx/decimal/n9_2.h` | Decimal NUMERIC(9,2) C API |
+| `fx/decimal/n18_2.h` | Decimal NUMERIC(18,2) C API |
+| `fx/decimal/n18_4.h` | Decimal NUMERIC(18,4) C API |
+| `fx/decimal/n18_6.h` | Decimal NUMERIC(18,6) C API |
+| `fx/decimal/n18_8.h` | Decimal NUMERIC(18,8) C API |
+| `fx/decimal/n19_2.h` | Decimal NUMERIC(19,2) C API |
+| `fx/decimal/n19_4.h` | Decimal NUMERIC(19,4) C API |
+| `fx/decimal/n19_6.h` | Decimal NUMERIC(19,6) C API |
+| `fx/decimal/decimal_math.h` | Decimal math functions (C aggregate: sqrt, lerp) |
+| `fx/decimal/decimal_math.hpp` | Decimal math free functions (C++: `fx::sqrt`, `fx::lerp`) |
+| `fx/decimal/decimal.hpp` | Decimal C++ template and aliases |
+| `fx/simd/simd_dec_ops.h` | SIMD batch operations for decimal types (add_array, sub_array) |
+
 ### Decimal Types (C)
 
 | Type | Format | Range | Precision |
@@ -101,7 +120,16 @@ Rounding modes: `fx::rounding_mode::HALF_UP` (default), `HALF_EVEN`, `HALF_DOWN`
 
 ### Math Functions
 
-`sqrt`, `sin`, `cos`, `atan2`, `exp`, `log`, `pow`, `abs`, `lerp`, `min`, `max`, `clamp`
+Q-format: `sqrt`, `sin`, `cos`, `atan2`, `exp`, `log`, `pow`, `abs`, `lerp`, `min`, `max`, `clamp`
+
+Decimal math (available for all decimal types):
+
+| Function | Description | C API | C++ member | C++ free |
+|----------|-------------|-------|------------|----------|
+| `sqrt` | Square root (Newton-Raphson). Negative input returns zero. | `fx_dec_*_sqrt(x)` | `x.sqrt()` | `fx::sqrt(x)` |
+| `lerp` | Linear interpolation: `a + (b - a) * t` | `fx_dec_*_lerp(a, b, t)` | `a.lerp(b, t)` | `fx::lerp(a, b, t)` |
+
+Header: `fx/decimal/decimal_math.h` (C), `fx/decimal/decimal_math.hpp` (C++ free functions)
 
 ### Saturating Arithmetic
 
@@ -111,7 +139,50 @@ C++: `a.add_sat(b)`, `a.sub_sat(b)`, `a.mul_sat(b)`, `a.div_sat(b)`
 
 ### SIMD Batch Operations
 
-`fx_q16_add_array`, `fx_q16_mul_array`, `fx_q16_sqrt_array`, `fx_q16_sin_array`, `fx_q16_cos_array`
+Q-format: `fx_q16_add_array`, `fx_q16_mul_array`, `fx_q16_sqrt_array`, `fx_q16_sin_array`, `fx_q16_cos_array`
+
+Decimal batch operations (C API, via `fx/simd/simd_dec_ops.h`):
+
+| Function | Description |
+|----------|-------------|
+| `fx_dec_*_add_array(a, b, out, count)` | Batch addition. P<=18 types use SSE2 2-wide int64; P=19 types use scalar fallback. |
+| `fx_dec_*_sub_array(a, b, out, count)` | Batch subtraction. Same SIMD strategy. |
+
+Available for all decimal types: `fx_dec_n9_2`, `fx_dec_n18_2`, `fx_dec_n18_4`, `fx_dec_n18_6`, `fx_dec_n18_8`, `fx_dec_n19_2`, `fx_dec_n19_4`, `fx_dec_n19_6`.
+
+## Decimal Math Example
+
+### C
+
+```c
+#include "fx/decimal/n18_4.h"
+
+fx_dec_n18_4 x = fx_dec_n18_4_from_double(2.0);
+fx_dec_n18_4 s = fx_dec_n18_4_sqrt(x);
+printf("sqrt(2.0) = %f\n", fx_dec_n18_4_to_double(s));
+
+fx_dec_n18_4 a = fx_dec_n18_4_from_double(10.0);
+fx_dec_n18_4 b = fx_dec_n18_4_from_double(20.0);
+fx_dec_n18_4 t = fx_dec_n18_4_from_double(0.25);
+fx_dec_n18_4 v = fx_dec_n18_4_lerp(a, b, t);
+printf("lerp(10, 20, 0.25) = %f\n", fx_dec_n18_4_to_double(v));
+```
+
+### C++
+
+```cpp
+#include "fx/decimal/decimal_math.hpp"
+
+fx::dec18_4 x = fx::dec18_4::from_double(2.0);
+fx::dec18_4 s = x.sqrt();              // member function
+fx::dec18_4 s2 = fx::sqrt(x);          // free function
+
+fx::dec18_4 a = fx::dec18_4::from_double(10.0);
+fx::dec18_4 b = fx::dec18_4::from_double(20.0);
+fx::dec18_4 t = fx::dec18_4::from_double(0.25);
+fx::dec18_4 v = a.lerp(b, t);          // member function
+fx::dec18_4 v2 = fx::lerp(a, b, t);    // free function
+```
 
 ## Building Tests
 

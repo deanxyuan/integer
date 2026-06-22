@@ -597,25 +597,36 @@ static inline fx_q64_64 fx_q64_64_div_sat(fx_q64_64 a, fx_q64_64 b)
 #else /* !FX_HAS_INT128 && !(MSVC x64) — software fallback */
 
 /*
- * Helper: unsigned 64×64 → 128 multiply (32-bit decomposition).
+ * Helper: unsigned 64×64 → 128 multiply (Karatsuba, 32-bit decomposition).
  * Result is *hi:*lo = a * b.
+ *
+ * Uses Karatsuba to reduce from 4 to 3 multiplications of 32×32:
+ *   z0 = a_lo * b_lo
+ *   z2 = a_hi * b_hi
+ *   z1 = (a_lo + a_hi) * (b_lo + b_hi)       -- Karatsuba trick
+ *   cross = z1 - z0 - z2  (= a_lo*b_hi + a_hi*b_lo)
+ *
+ * Full product = z2<<64 + cross<<32 + z0
  */
 static inline void fx__mul64(uint64_t a, uint64_t b,
                               uint64_t* hi, uint64_t* lo)
 {
-    uint64_t a_lo = (uint32_t)a;
-    uint64_t a_hi = a >> 32;
-    uint64_t b_lo = (uint32_t)b;
-    uint64_t b_hi = b >> 32;
+    uint32_t a_lo = (uint32_t)a;
+    uint32_t a_hi = (uint32_t)(a >> 32);
+    uint32_t b_lo = (uint32_t)b;
+    uint32_t b_hi = (uint32_t)(b >> 32);
 
-    uint64_t m0 = a_lo * b_lo;
-    uint64_t m1 = a_lo * b_hi;
-    uint64_t m2 = a_hi * b_lo;
-    uint64_t m3 = a_hi * b_hi;
+    uint64_t z0 = (uint64_t)a_lo * b_lo;
+    uint64_t z2 = (uint64_t)a_hi * b_hi;
+    uint64_t z1 = ((uint64_t)a_lo + a_hi) * ((uint64_t)b_lo + b_hi);
 
-    uint64_t middle = (m0 >> 32) + (uint32_t)m1 + (uint32_t)m2;
-    *lo = (m0 & 0xFFFFFFFF) | (middle << 32);
-    *hi = m3 + (m1 >> 32) + (m2 >> 32) + (middle >> 32);
+    /* cross = z1 - z0 - z2 = a_lo*b_hi + a_hi*b_lo (max 2^33 - 2^17) */
+    uint64_t cross = z1 - z0 - z2;
+
+    /* Assemble 128-bit result */
+    uint64_t mid = (uint32_t)z0 + (cross << 32);
+    *lo = (z0 & 0xFFFFFFFF) | (mid << 32);
+    *hi = z2 + (cross >> 32) + (uint32_t)(mid >> 32);
 }
 
 /**
@@ -789,6 +800,21 @@ static inline fx_q64_64 fx_q64_64_div(fx_q64_64 a, fx_q64_64 b)
                 else
                     q_lo |= ((uint64_t)1 << i);
             }
+        }
+    }
+
+    /* HALF_UP 舍入: 若 2 * remainder >= divisor 则进位 */
+    {
+        uint64_t twice_rem_lo = rem_lo << 1;
+        uint64_t twice_rem_hi = (rem_hi << 1) | (rem_lo >> 63);
+        int round_up;
+        if (twice_rem_hi != db_hi)
+            round_up = (twice_rem_hi > db_hi);
+        else
+            round_up = (twice_rem_lo >= db_lo);
+        if (round_up) {
+            q_lo++;
+            if (q_lo == 0) q_hi++;
         }
     }
 
