@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file test_q64_64.c
  * @brief Q64.64 C API 测试
  *
@@ -7,18 +7,7 @@
  */
 
 #include "fx/fx.h"
-#include <stdio.h>
-#include <math.h>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) TEST(fabs((double)(a) - (double)(b)) < (eps), #a " == " #b)
+#include "testfx.h"
 
 /* ============================================================================
  *  构造与转换
@@ -475,6 +464,27 @@ static void test_saturating(void)
 }
 
 /* ============================================================================
+ *  neg_sat 边界测试
+ * ============================================================================ */
+
+static void test_neg_sat_boundary(void)
+{
+    printf("=== Q64.64 neg_sat Boundary ===\n");
+
+    /* neg_sat(MIN) should return MAX (not wrap around) */
+    fx_q64_64 min_val = FX_Q64_64_MIN;
+    fx_q64_64 r = fx_q64_64_neg_sat(min_val);
+    TEST(r.hi == INT64_MAX && r.lo == UINT64_MAX,
+         "neg_sat(MIN) should return MAX");
+
+    /* neg_sat(MAX) should return -MAX = {INT64_MIN, 1} */
+    fx_q64_64 max_val = FX_Q64_64_MAX;
+    r = fx_q64_64_neg_sat(max_val);
+    TEST(r.hi == INT64_MIN && r.lo == 1,
+         "neg_sat(MAX) should return -MAX");
+}
+
+/* ============================================================================
  *  main
  * ============================================================================ */
 
@@ -492,6 +502,7 @@ int main(void)
     test_bitops();
     test_precision();
     test_saturating();
+    test_neg_sat_boundary();
 
     printf("\n--- Results: %d passed, %d failed ---\n", g_pass, g_fail);
     return g_fail > 0 ? 1 : 0;

@@ -4,18 +4,7 @@
  */
 
 #include "fx/decimal/n18_4.h"
-#include <stdio.h>
-#include <math.h>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) TEST(fabs((double)(a) - (double)(b)) < (eps), #a " ~= " #b)
+#include "testfx.h"
 
 /* ============================================================================
  *  Construction & Conversion
@@ -211,6 +200,7 @@ static void test_saturating(void)
     TEST(r.raw == FX_DEC_N18_4_MIN_RAW, "mul_sat saturates large negative values");
 
     /* div_sat by zero: positive dividend */
+#if !FX_DEBUG
     a = fx_dec_n18_4_from_raw(10000);
     b = fx_dec_n18_4_from_raw(0);
     r = fx_dec_n18_4_div_sat(a, b);
@@ -225,6 +215,9 @@ static void test_saturating(void)
     a = fx_dec_n18_4_from_raw(0);
     r = fx_dec_n18_4_div_sat(a, b);
     TEST(r.raw == 0, "div_sat(0, 0) == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 
     /* neg_sat(MIN) -> MAX */
     r = fx_dec_n18_4_neg_sat(FX_DEC_N18_4_MIN);
@@ -239,6 +232,7 @@ static void test_division_edges(void)
 {
     printf("=== N18.4 Division Edge Cases ===\n");
 
+#if !FX_DEBUG
     /* positive / 0 -> MAX */
     fx_dec_n18_4 a = fx_dec_n18_4_from_raw(50000);
     fx_dec_n18_4 b = fx_dec_n18_4_from_raw(0);
@@ -254,6 +248,9 @@ static void test_division_edges(void)
     a = fx_dec_n18_4_from_raw(0);
     r = fx_dec_n18_4_div(a, b);
     TEST(r.raw == 0, "0 / 0 == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 /* ============================================================================

@@ -4,18 +4,7 @@
  */
 
 #include "fx/decimal/n18_8.h"
-#include <stdio.h>
-#include <math.h>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) TEST(fabs((double)(a) - (double)(b)) < (eps), #a " ~= " #b)
+#include "testfx.h"
 
 /* ============================================================================
  *  Construction & Conversion
@@ -233,6 +222,7 @@ static void test_saturating(void)
     TEST(r.raw == FX_DEC_N18_8_MIN_RAW, "mul_sat saturates large negative values");
 
     /* div_sat by zero: positive dividend */
+#if !FX_DEBUG
     a = fx_dec_n18_8_from_raw(100000000);
     b = fx_dec_n18_8_from_raw(0);
     r = fx_dec_n18_8_div_sat(a, b);
@@ -247,6 +237,9 @@ static void test_saturating(void)
     a = fx_dec_n18_8_from_raw(0);
     r = fx_dec_n18_8_div_sat(a, b);
     TEST(r.raw == 0, "div_sat(0, 0) == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 
     /* neg_sat(MIN) -> MAX */
     r = fx_dec_n18_8_neg_sat(FX_DEC_N18_8_MIN);
@@ -261,10 +254,13 @@ static void test_division_edges(void)
 {
     printf("=== N18.8 Division Edge Cases ===\n");
 
+    fx_dec_n18_8 a, b, r;
+
+#if !FX_DEBUG
     /* positive / 0 -> MAX */
-    fx_dec_n18_8 a = fx_dec_n18_8_from_raw(500000000);
-    fx_dec_n18_8 b = fx_dec_n18_8_from_raw(0);
-    fx_dec_n18_8 r = fx_dec_n18_8_div(a, b);
+    a = fx_dec_n18_8_from_raw(500000000);
+    b = fx_dec_n18_8_from_raw(0);
+    r = fx_dec_n18_8_div(a, b);
     TEST(r.raw == FX_DEC_N18_8_MAX_RAW, "5.0 / 0 == MAX");
 
     /* negative / 0 -> MIN */
@@ -276,6 +272,9 @@ static void test_division_edges(void)
     a = fx_dec_n18_8_from_raw(0);
     r = fx_dec_n18_8_div(a, b);
     TEST(r.raw == 0, "0 / 0 == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 
     /* division by 1 raw unit (0.00000001) */
     a = fx_dec_n18_8_from_raw(314159265); /* 3.14159265 */

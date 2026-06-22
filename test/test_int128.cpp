@@ -1,24 +1,16 @@
-/**
+﻿/**
  * @file test_int128.cpp
  * @brief fx::fx_int128 全面单元测试
  *
  * 仅在平台没有原生 __int128 时编译（MSVC、旧 GCC 等）。
  */
 
-#include <fx/detail/int128.h>
-#include <cstdio>
+#include "fx/detail/int128.h"
+#include "testfx.h"
 #include <cstdint>
 #include <climits>
 
 #if !defined(FX_HAS_INT128)
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 /* ============================================================================
  *  构造

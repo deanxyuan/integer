@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file bit_ops.h
  * @brief 跨平台位操作基础函数
  *
@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "detail/platform.h"
+#include "fx/detail/platform.h"
 
 #include <stdint.h>
 

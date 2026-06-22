@@ -1,22 +1,11 @@
-/**
+﻿/**
  * @file test_q16.cpp
  * @brief fx::fixed_point C++ 模板验收测试
  */
 
 #include "fx/fx.hpp"
-#include <cstdio>
-#include <cmath>
+#include "testfx.h"
 #include <limits>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) TEST(std::fabs((double)(a) - (double)(b)) < (double)(eps), #a " ≈ " #b)
 
 using Q16 = fx::q16;
 
@@ -153,6 +142,7 @@ static void test_division_edges()
 {
     std::printf("=== C++ Division Edge Cases ===\n");
 
+#if !FX_DEBUG
     /* positive / 0 → MAX */
     Q16 a = Q16::from_float(5.0f);
     Q16 b = Q16::from_raw(0);
@@ -168,6 +158,9 @@ static void test_division_edges()
     a = Q16::from_raw(0);
     r = a / b;
     TEST(r.raw() == 0, "0 / 0 == 0");
+#else
+    std::printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 /* ============================================================================
@@ -222,6 +215,7 @@ static void test_saturating()
     TEST(r.raw() == INT32_MAX, "mul_sat saturates");
 
     // div_sat by zero
+#if !FX_DEBUG
     a = Q16::from_float(1.0f);
     b = Q16::from_raw(0);
     r = a.div_sat(b);
@@ -230,6 +224,9 @@ static void test_saturating()
     a = Q16::from_float(-1.0f);
     r = a.div_sat(b);
     TEST(r.raw() == INT32_MIN, "div_sat(-1,0)==MIN");
+#else
+    std::printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 /* ============================================================================

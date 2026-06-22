@@ -1,19 +1,11 @@
-/**
+﻿/**
  * @file test_bitops.cpp
  * @brief fx::bit_ops 位操作函数单元测试
  */
 
-#include <fx/bit_ops.h>
-#include <cstdio>
+#include "fx/common/bit_ops.h"
+#include "testfx.h"
 #include <cstdint>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 /* ============================================================================
  *  fx_clz32 — 32 位前导零计数

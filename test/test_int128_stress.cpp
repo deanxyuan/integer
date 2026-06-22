@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file test_int128_stress.cpp
  * @brief fx::fx_int128 随机压力测试
  *
@@ -6,21 +6,13 @@
  * 使用 mt19937_64 生成随机 int128，验证乘除法正确性。
  */
 
-#include <fx/detail/int128.h>
-#include <cstdio>
+#include "fx/detail/int128.h"
+#include "testfx.h"
 #include <cstdint>
 #include <climits>
 #include <random>
 
 #if !defined(FX_HAS_INT128)
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 /* 生成随机 fx_int128 */
 static fx::fx_int128 rand_int128(std::mt19937_64& rng)
@@ -36,6 +28,23 @@ static fx::fx_int128 rand_nonzero(std::mt19937_64& rng)
     fx::fx_int128 v;
     do {
         v = rand_int128(rng);
+    } while (v == fx::fx_int128(0));
+    return v;
+}
+
+/* 生成 64 位范围内的随机 fx_int128（保证乘法不溢出） */
+static fx::fx_int128 rand_small(std::mt19937_64& rng)
+{
+    int64_t v = (int64_t)rng();
+    return fx::fx_int128(v);
+}
+
+/* 生成 64 位范围内的非零随机 fx_int128 */
+static fx::fx_int128 rand_small_nonzero(std::mt19937_64& rng)
+{
+    fx::fx_int128 v;
+    do {
+        v = rand_small(rng);
     } while (v == fx::fx_int128(0));
     return v;
 }
@@ -84,18 +93,17 @@ static void test_mul_stress()
 
     int count = 0;
     for (int i = 0; i < 10000; i++) {
-        fx::fx_int128 a = rand_int128(rng);
-        fx::fx_int128 b = rand_nonzero(rng);
+        /* 用 64 位范围的值，保证乘积不溢出 128 位 */
+        fx::fx_int128 a = rand_small(rng);
+        fx::fx_int128 b = rand_small_nonzero(rng);
 
         fx::fx_int128 p = a * b;
 
         /* 验证: p/b == a 且 p%b == 0 */
-        if (b != fx::fx_int128(0)) {
-            fx::fx_int128 q = p / b;
-            fx::fx_int128 r = p % b;
-            TEST(q == a, "(a*b)/b == a");
-            TEST(r == fx::fx_int128(0), "(a*b)%b == 0");
-        }
+        fx::fx_int128 q = p / b;
+        fx::fx_int128 r = p % b;
+        TEST(q == a, "(a*b)/b == a");
+        TEST(r == fx::fx_int128(0), "(a*b)%b == 0");
 
         count++;
         if (count % 2500 == 0) {

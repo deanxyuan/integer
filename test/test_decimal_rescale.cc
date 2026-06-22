@@ -1,22 +1,10 @@
-/**
+﻿/**
  * @file test_decimal_rescale.cc
  * @brief decimal template — rescale() tests (scale conversion)
  */
 
-#include "fx/decimal.hpp"
-#include <cstdio>
-#include <cmath>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) \
-    TEST(std::fabs((double)(a) - (double)(b)) < (double)(eps), #a " ≈ " #b)
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 
 using namespace fx;
 

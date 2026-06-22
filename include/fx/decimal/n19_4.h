@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file n19_4.h
  * @brief NUMERIC(19,4) decimal fixed-point C API
  *
@@ -19,7 +19,7 @@
 #include <stdint.h>
 #include <limits.h>
 
-#include "../detail/platform.h"
+#include "fx/detail/platform.h"
 
 #if FX_DEBUG
 #  include <assert.h>
@@ -107,6 +107,10 @@ static inline fx_dec_n19_4 fx_dec_n19_4_from_int(int64_t n)
 static inline fx_dec_n19_4 fx_dec_n19_4_from_float(float f)
 {
     float scaled = f * 10000.0f;
+    if (scaled != scaled) {  // NaN check
+        fx_dec_n19_4 r = {0};
+        return r;
+    }
     fx_dec_n19_4 r;
     if (scaled >= (float)FX_DEC_N19_4_MAX_RAW) {
         r.raw = FX_DEC_N19_4_MAX_RAW;
@@ -125,6 +129,10 @@ static inline fx_dec_n19_4 fx_dec_n19_4_from_float(float f)
 static inline fx_dec_n19_4 fx_dec_n19_4_from_double(double d)
 {
     double scaled = d * 10000.0;
+    if (scaled != scaled) {  // NaN check
+        fx_dec_n19_4 r = {0};
+        return r;
+    }
     fx_dec_n19_4 r;
     if (scaled >= (double)FX_DEC_N19_4_MAX_RAW) {
         r.raw = FX_DEC_N19_4_MAX_RAW;
@@ -138,14 +146,19 @@ static inline fx_dec_n19_4 fx_dec_n19_4_from_double(double d)
 
 /**
  * From string with error indication.
- * Returns 0 on success, -1 on failure.
- * On success, *out is set to the parsed value (saturated on overflow).
+ * Returns:
+ *    0  on success (exact, no saturation)
+ *    1  on success with saturation (value was clamped to MAX/MIN)
+ *   -1  on failure (invalid format: NULL, empty, non-numeric, etc.)
+ *
+ * On success (0 or 1), *out is set to the parsed value (clamped on overflow).
+ * On failure (-1), *out is set to zero.
  *
  * Accepted formats:
  *   [+-]? digits ['.' digits]
  *   Examples: "123.4567", "-0.5", "+100", "42"
  */
-static inline int fx_dec_n19_4_try_from_str(const char* str, fx_dec_n19_4* out)
+static inline int fx_dec_n19_4_try_from_string(const char* str, fx_dec_n19_4* out)
 {
     fx_dec_n19_4 zero = { 0 };
     if (out) *out = zero;
@@ -162,6 +175,7 @@ static inline int fx_dec_n19_4_try_from_str(const char* str, fx_dec_n19_4* out)
     __int128 int_part = 0;
     int frac_digits = 0;
     int64_t frac_part = 0;
+    int overflowed = 0;
 
     /* Max integer part that won't overflow when multiplied by scale */
     const __int128 max_int_part = FX_DEC_N19_4_MAX_RAW / FX_DEC_N19_4_SCALE;
@@ -175,6 +189,7 @@ static inline int fx_dec_n19_4_try_from_str(const char* str, fx_dec_n19_4* out)
             int_part = int_part * 10 + (*p - '0');
         } else {
             int_part = max_int_part + 1; /* will saturate below */
+            overflowed = 1;
         }
         p++;
     }
@@ -201,28 +216,30 @@ static inline int fx_dec_n19_4_try_from_str(const char* str, fx_dec_n19_4* out)
     }
 
     /* Combine: int_part * scale + frac_part, saturate on overflow */
+    int saturated = 0;
     __int128 result;
     if (int_part > max_int_part) {
         result = negative ? FX_DEC_N19_4_MIN_RAW : FX_DEC_N19_4_MAX_RAW;
+        saturated = 1;
     } else {
         result = int_part * FX_DEC_N19_4_SCALE + frac_part;
         if (negative) result = -result;
-        if (result > FX_DEC_N19_4_MAX_RAW) result = FX_DEC_N19_4_MAX_RAW;
-        if (result < FX_DEC_N19_4_MIN_RAW) result = FX_DEC_N19_4_MIN_RAW;
+        if (result > FX_DEC_N19_4_MAX_RAW) { result = FX_DEC_N19_4_MAX_RAW; saturated = 1; }
+        if (result < FX_DEC_N19_4_MIN_RAW) { result = FX_DEC_N19_4_MIN_RAW; saturated = 1; }
     }
 
     if (out) out->raw = result;
-    return 0;
+    return saturated ? 1 : 0;
 }
 
 /**
  * From string: parses "123456.7890" format.
  * Returns zero on failure.
  */
-static inline fx_dec_n19_4 fx_dec_n19_4_from_str(const char* str)
+static inline fx_dec_n19_4 fx_dec_n19_4_from_string(const char* str)
 {
     fx_dec_n19_4 out;
-    fx_dec_n19_4_try_from_str(str, &out);
+    fx_dec_n19_4_try_from_string(str, &out);
     return out;
 }
 
@@ -232,7 +249,7 @@ static inline fx_dec_n19_4 fx_dec_n19_4_from_str(const char* str)
  * or -1 if buf is NULL or size is too small.
  * Always null-terminates if size > 0.
  */
-static inline int fx_dec_n19_4_to_str(fx_dec_n19_4 x, char* buf, size_t size)
+static inline int fx_dec_n19_4_to_string(fx_dec_n19_4 x, char* buf, size_t size)
 {
     if (!buf || size < 6) return -1; /* minimum: "-0.0000\0" */
 
@@ -396,16 +413,11 @@ static inline fx_dec_n19_4 fx_dec_n19_4_div(fx_dec_n19_4 a, fx_dec_n19_4 b)
 
 /**
  * Unary negation: -a
- * Special case: -FX_DEC_N19_4_MIN saturates to FX_DEC_N19_4_MAX.
  */
 static inline fx_dec_n19_4 fx_dec_n19_4_neg(fx_dec_n19_4 a)
 {
     fx_dec_n19_4 r;
-    if (a.raw == FX_DEC_N19_4_MIN_RAW) {
-        r.raw = FX_DEC_N19_4_MAX_RAW;
-    } else {
-        r.raw = -a.raw;
-    }
+    r.raw = -a.raw;
     return r;
 }
 

@@ -1,24 +1,12 @@
-/**
+﻿/**
  * @file test_stream.cpp
  * @brief operator<< 流输出测试（fx::fixed_point）
  */
 
 #include "fx/fx.hpp"
-#include <cstdio>
+#include "testfx.h"
 #include <sstream>
 #include <string>
-#include <cmath>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) \
-    TEST(std::fabs((double)(a) - (double)(b)) < (double)(eps), #a " ≈ " #b)
 
 /* ============================================================================
  *  Q16 流输出

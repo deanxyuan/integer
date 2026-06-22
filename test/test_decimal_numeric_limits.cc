@@ -1,19 +1,11 @@
-/**
+﻿/**
  * @file test_decimal_numeric_limits.cc
  * @brief std::numeric_limits<fx::decimal<P,S,R>> specialization tests
  */
 
-#include "fx/decimal.hpp"
-#include <cstdio>
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 #include <limits>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 using namespace fx;
 

@@ -1,8 +1,8 @@
-#pragma once
+﻿#pragma once
 
-#include "platform.h"
-#include "int128.h"
-#include "type_traits.h"
+#include "fx/detail/platform.h"
+#include "fx/detail/int128.h"
+#include "fx/detail/type_traits.h"
 
 #include <cstdint>
 

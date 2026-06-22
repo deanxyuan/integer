@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 /**
  * @file simd.h
@@ -7,7 +7,7 @@
  * 包含可用 SIMD 指令集的头文件，并提供对齐辅助宏。
  */
 
-#include "platform.h"
+#include "fx/detail/platform.h"
 
 /* 检测可用的 SIMD 指令集并包含对应头文件 */
 #if FX_HAS_SSE2

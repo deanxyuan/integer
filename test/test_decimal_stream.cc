@@ -1,20 +1,12 @@
-/**
+﻿/**
  * @file test_decimal_stream.cc
  * @brief operator<< 流输出测试（fx::decimal）
  */
 
-#include "fx/decimal.hpp"
-#include <cstdio>
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 #include <sstream>
 #include <string>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 using namespace fx;
 

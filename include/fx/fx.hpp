@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 /**
  * @file fx.hpp
@@ -12,20 +12,20 @@
 extern "C" {
 #endif
 
-#include "fx.h"
+#include "fx/fx.h"
 
 #ifdef __cplusplus
 }
 #endif
 
 /* C++ 定点数模板类 */
-#include "fixed_point.hpp"
+#include "fx/q/fixed_point.hpp"
 
 /* 超越函数 C++ API */
-#include "math.hpp"
+#include "fx/math/math.hpp"
 
 /* SIMD 批量运算 C++ API */
-#include "simd.hpp"
+#include "fx/simd/simd.hpp"
 
 /* 十进制定点数 C++ 模板 */
-#include "decimal.hpp"
+#include "fx/decimal/decimal.hpp"

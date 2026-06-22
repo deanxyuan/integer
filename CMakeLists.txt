@@ -14,7 +14,7 @@ target_include_directories(fx INTERFACE
     $<INSTALL_INTERFACE:include>
 )
 
-target_compile_features(fx INTERFACE c_std_99 cxx_std_11)
+target_compile_features(fx INTERFACE c_std_99 cxx_std_14)
 
 # --- Tests ---
 if(BUILD_TESTS)

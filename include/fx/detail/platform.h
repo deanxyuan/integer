@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 // ============================================================================
 //  Compiler detection
@@ -103,6 +103,18 @@
      /* Default to little-endian */
 #    define FX_ENDIAN_LITTLE 1
 #  endif
+#endif
+
+// ============================================================================
+//  Branch prediction hints
+// ============================================================================
+
+#if defined(__GNUC__) || defined(__clang__)
+#define FX_LIKELY(x)   __builtin_expect(!!(x), 1)
+#define FX_UNLIKELY(x) __builtin_expect(!!(x), 0)
+#else
+#define FX_LIKELY(x)   (x)
+#define FX_UNLIKELY(x) (x)
 #endif
 
 // ============================================================================

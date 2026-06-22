@@ -1,22 +1,11 @@
-/**
+﻿/**
  * @file test_q16.c
  * @brief Q16.16 C API 验收测试
  */
 
 #include "fx/fx.h"
-#include <stdio.h>
-#include <math.h>
+#include "testfx.h"
 #include <string.h>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) TEST(fabs((double)(a) - (double)(b)) < (eps), #a " ≈ " #b)
 
 /* ============================================================================
  *  构造与转换
@@ -121,13 +110,13 @@ static void test_arithmetic(void)
     r = fx_q16_abs(fx_q16_neg(a));
     TEST_FLOAT_EQ(fx_q16_to_float(r), 3.0f, 1e-6f);
 
-    /* neg(INT32_MIN) should saturate to INT32_MAX */
-    r = fx_q16_neg(FX_Q16_MIN);
-    TEST(r.raw == INT32_MAX, "neg(MIN) saturates to MAX");
+    /* neg_sat(INT32_MIN) should saturate to INT32_MAX */
+    r = fx_q16_neg_sat(FX_Q16_MIN);
+    TEST(r.raw == INT32_MAX, "neg_sat(MIN) saturates to MAX");
 
-    /* abs(INT32_MIN) should saturate to INT32_MAX */
-    r = fx_q16_abs(FX_Q16_MIN);
-    TEST(r.raw == INT32_MAX, "abs(MIN) saturates to MAX");
+    /* abs_sat(INT32_MIN) should saturate to INT32_MAX */
+    r = fx_q16_abs_sat(FX_Q16_MIN);
+    TEST(r.raw == INT32_MAX, "abs_sat(MIN) saturates to MAX");
 
     /* negative × negative */
     a = fx_q16_from_float(-2.0f);
@@ -163,6 +152,7 @@ static void test_saturating(void)
     TEST(r.raw == INT32_MAX, "mul_sat saturates large values");
 
     /* div_sat by zero: positive dividend */
+#if !FX_DEBUG
     a = fx_q16_from_float(1.0f);
     b = fx_q16_from_raw(0);
     r = fx_q16_div_sat(a, b);
@@ -177,6 +167,9 @@ static void test_saturating(void)
     a = fx_q16_from_raw(0);
     r = fx_q16_div_sat(a, b);
     TEST(r.raw == 0, "div_sat(0, 0) == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 /* ============================================================================
@@ -187,10 +180,13 @@ static void test_division_edges(void)
 {
     printf("=== Division Edge Cases ===\n");
 
+    fx_q16 a, b, r;
+
+#if !FX_DEBUG
     /* positive / 0 → MAX */
-    fx_q16 a = fx_q16_from_float(5.0f);
-    fx_q16 b = fx_q16_from_raw(0);
-    fx_q16 r = fx_q16_div(a, b);
+    a = fx_q16_from_float(5.0f);
+    b = fx_q16_from_raw(0);
+    r = fx_q16_div(a, b);
     TEST(r.raw == INT32_MAX, "5.0 / 0 == MAX");
 
     /* negative / 0 → MIN */
@@ -202,6 +198,9 @@ static void test_division_edges(void)
     a = fx_q16_from_raw(0);
     r = fx_q16_div(a, b);
     TEST(r.raw == 0, "0 / 0 == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 
     /* INT32_MIN / -1 (would overflow) */
     a = fx_q16_from_raw(INT32_MIN);
@@ -240,6 +239,47 @@ static void test_comparison(void)
 }
 
 /* ============================================================================
+ *  舍入边界测试 (near INT32_MIN / INT32_MAX)
+ * ============================================================================ */
+
+static void test_rounding_boundaries(void)
+{
+    printf("=== Rounding Boundaries ===\n");
+
+    fx_q16 x, r;
+
+    /* floor near MIN (-32768.0) */
+    x = fx_q16_from_double(-32767.75);
+    r = fx_q16_floor(x);
+    TEST(fx_q16_to_double(r) <= -32768.0, "floor(-32767.75) should be -32768.0");
+
+    /* ceil near MAX (32767.99998) */
+    x = fx_q16_from_double(32767.5);
+    r = fx_q16_ceil(x);
+    TEST(r.raw == INT32_MAX, "ceil(32767.5) should saturate to MAX");
+
+    /* round near boundaries */
+    x = fx_q16_from_double(-32767.5);
+    r = fx_q16_round(x);
+    TEST(fx_q16_to_double(r) <= -32767.0, "round(-32767.5) should be <= -32767.0");
+
+    /* trunc near MIN */
+    x = fx_q16_from_double(-32767.9);
+    r = fx_q16_trunc(x);
+    TEST(fx_q16_to_double(r) >= -32768.0, "trunc(-32767.9) should be >= -32768.0");
+
+    /* floor near MAX — no overflow expected */
+    x = fx_q16_from_double(32767.9);
+    r = fx_q16_floor(x);
+    TEST(r.raw != INT32_MIN, "floor(32767.9) should not wrap to MIN");
+
+    /* ceil near MIN — no overflow expected */
+    x = fx_q16_from_double(-32767.1);
+    r = fx_q16_ceil(x);
+    TEST(r.raw != INT32_MAX, "ceil(-32767.1) should not wrap to MAX");
+}
+
+/* ============================================================================
  *  main
  * ============================================================================ */
 
@@ -253,6 +293,7 @@ int main(void)
     test_saturating();
     test_division_edges();
     test_comparison();
+    test_rounding_boundaries();
 
     printf("\n--- Results: %d passed, %d failed ---\n", g_pass, g_fail);
     return g_fail > 0 ? 1 : 0;

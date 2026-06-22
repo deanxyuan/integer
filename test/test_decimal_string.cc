@@ -1,21 +1,12 @@
-/**
+﻿/**
  * @file test_decimal_string.cc
  * @brief decimal template — from_string and to_string tests
  */
 
-#include "fx/decimal.hpp"
-#include <cstdio>
-#include <cmath>
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 #include <cstring>
 #include <string>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 #define TEST_STR_EQ(a, b) \
     TEST(std::string(a) == std::string(b), #a " == " #b)
@@ -30,31 +21,31 @@ static void test_from_string_basic()
 {
     std::printf("=== from_string basic ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
     // "123.45" -> 123.45
-    dec9_2 a = dec9_2::from_string("123.45", ok);
-    TEST(ok, "from_string(\"123.45\") ok");
+    dec9_2 a = dec9_2::from_string("123.45", result);
+    TEST(result == ParseResult::OK, "from_string(\"123.45\") OK");
     TEST(a.raw() == 12345, "from_string(\"123.45\").raw() == 12345");
 
     // "0.50" -> 0.50
-    dec9_2 b = dec9_2::from_string("0.50", ok);
-    TEST(ok, "from_string(\"0.50\") ok");
+    dec9_2 b = dec9_2::from_string("0.50", result);
+    TEST(result == ParseResult::OK, "from_string(\"0.50\") OK");
     TEST(b.raw() == 50, "from_string(\"0.50\").raw() == 50");
 
     // "0.00" -> 0.00
-    dec9_2 c = dec9_2::from_string("0.00", ok);
-    TEST(ok, "from_string(\"0.00\") ok");
+    dec9_2 c = dec9_2::from_string("0.00", result);
+    TEST(result == ParseResult::OK, "from_string(\"0.00\") OK");
     TEST(c.raw() == 0, "from_string(\"0.00\").raw() == 0");
 
     // "1.00" -> 1.00
-    dec9_2 d = dec9_2::from_string("1.00", ok);
-    TEST(ok, "from_string(\"1.00\") ok");
+    dec9_2 d = dec9_2::from_string("1.00", result);
+    TEST(result == ParseResult::OK, "from_string(\"1.00\") OK");
     TEST(d.raw() == 100, "from_string(\"1.00\").raw() == 100");
 
     // "10.50" -> 10.50
-    dec9_2 e = dec9_2::from_string("10.50", ok);
-    TEST(ok, "from_string(\"10.50\") ok");
+    dec9_2 e = dec9_2::from_string("10.50", result);
+    TEST(result == ParseResult::OK, "from_string(\"10.50\") OK");
     TEST(e.raw() == 1050, "from_string(\"10.50\").raw() == 1050");
 }
 
@@ -66,26 +57,26 @@ static void test_from_string_negative()
 {
     std::printf("=== from_string negative ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
     // "-123.45" -> -123.45
-    dec9_2 a = dec9_2::from_string("-123.45", ok);
-    TEST(ok, "from_string(\"-123.45\") ok");
+    dec9_2 a = dec9_2::from_string("-123.45", result);
+    TEST(result == ParseResult::OK, "from_string(\"-123.45\") OK");
     TEST(a.raw() == -12345, "from_string(\"-123.45\").raw() == -12345");
 
     // "-0.50" -> -0.50
-    dec9_2 b = dec9_2::from_string("-0.50", ok);
-    TEST(ok, "from_string(\"-0.50\") ok");
+    dec9_2 b = dec9_2::from_string("-0.50", result);
+    TEST(result == ParseResult::OK, "from_string(\"-0.50\") OK");
     TEST(b.raw() == -50, "from_string(\"-0.50\").raw() == -50");
 
     // "-1.00" -> -1.00
-    dec9_2 c = dec9_2::from_string("-1.00", ok);
-    TEST(ok, "from_string(\"-1.00\") ok");
+    dec9_2 c = dec9_2::from_string("-1.00", result);
+    TEST(result == ParseResult::OK, "from_string(\"-1.00\") OK");
     TEST(c.raw() == -100, "from_string(\"-1.00\").raw() == -100");
 
     // "-0.01" -> -0.01
-    dec9_2 d = dec9_2::from_string("-0.01", ok);
-    TEST(ok, "from_string(\"-0.01\") ok");
+    dec9_2 d = dec9_2::from_string("-0.01", result);
+    TEST(result == ParseResult::OK, "from_string(\"-0.01\") OK");
     TEST(d.raw() == -1, "from_string(\"-0.01\").raw() == -1");
 }
 
@@ -97,26 +88,26 @@ static void test_from_string_no_decimal()
 {
     std::printf("=== from_string no decimal ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
     // "123" -> 123.00
-    dec9_2 a = dec9_2::from_string("123", ok);
-    TEST(ok, "from_string(\"123\") ok");
+    dec9_2 a = dec9_2::from_string("123", result);
+    TEST(result == ParseResult::OK, "from_string(\"123\") OK");
     TEST(a.raw() == 12300, "from_string(\"123\").raw() == 12300");
 
     // "0" -> 0.00
-    dec9_2 b = dec9_2::from_string("0", ok);
-    TEST(ok, "from_string(\"0\") ok");
+    dec9_2 b = dec9_2::from_string("0", result);
+    TEST(result == ParseResult::OK, "from_string(\"0\") OK");
     TEST(b.raw() == 0, "from_string(\"0\").raw() == 0");
 
     // "-5" -> -5.00
-    dec9_2 c = dec9_2::from_string("-5", ok);
-    TEST(ok, "from_string(\"-5\") ok");
+    dec9_2 c = dec9_2::from_string("-5", result);
+    TEST(result == ParseResult::OK, "from_string(\"-5\") OK");
     TEST(c.raw() == -500, "from_string(\"-5\").raw() == -500");
 
     // "42" -> 42.00
-    dec9_2 d = dec9_2::from_string("42", ok);
-    TEST(ok, "from_string(\"42\") ok");
+    dec9_2 d = dec9_2::from_string("42", result);
+    TEST(result == ParseResult::OK, "from_string(\"42\") OK");
     TEST(d.raw() == 4200, "from_string(\"42\").raw() == 4200");
 }
 
@@ -128,21 +119,21 @@ static void test_from_string_plus_sign()
 {
     std::printf("=== from_string plus sign ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
     // "+123.45" -> 123.45
-    dec9_2 a = dec9_2::from_string("+123.45", ok);
-    TEST(ok, "from_string(\"+123.45\") ok");
+    dec9_2 a = dec9_2::from_string("+123.45", result);
+    TEST(result == ParseResult::OK, "from_string(\"+123.45\") OK");
     TEST(a.raw() == 12345, "from_string(\"+123.45\").raw() == 12345");
 
     // "+0.50" -> 0.50
-    dec9_2 b = dec9_2::from_string("+0.50", ok);
-    TEST(ok, "from_string(\"+0.50\") ok");
+    dec9_2 b = dec9_2::from_string("+0.50", result);
+    TEST(result == ParseResult::OK, "from_string(\"+0.50\") OK");
     TEST(b.raw() == 50, "from_string(\"+0.50\").raw() == 50");
 
     // "+42" -> 42.00
-    dec9_2 c = dec9_2::from_string("+42", ok);
-    TEST(ok, "from_string(\"+42\") ok");
+    dec9_2 c = dec9_2::from_string("+42", result);
+    TEST(result == ParseResult::OK, "from_string(\"+42\") OK");
     TEST(c.raw() == 4200, "from_string(\"+42\").raw() == 4200");
 }
 
@@ -154,57 +145,51 @@ static void test_from_string_errors()
 {
     std::printf("=== from_string errors ===\n");
 
-    bool ok = true;
+    ParseResult result;
 
-    // Empty string -> 0, ok=false
-    dec9_2 a = dec9_2::from_string("", ok);
-    TEST(!ok, "from_string(\"\") !ok");
+    // Empty string -> 0, INVALID
+    dec9_2 a = dec9_2::from_string("", result);
+    TEST(result == ParseResult::INVALID, "from_string(\"\") INVALID");
     TEST(a.raw() == 0, "from_string(\"\") == 0");
 
-    // nullptr -> 0, ok=false
-    dec9_2 b = dec9_2::from_string(nullptr, ok);
-    TEST(!ok, "from_string(nullptr) !ok");
+    // nullptr -> 0, INVALID
+    dec9_2 b = dec9_2::from_string(nullptr, result);
+    TEST(result == ParseResult::INVALID, "from_string(nullptr) INVALID");
     TEST(b.raw() == 0, "from_string(nullptr) == 0");
 
-    // "abc" -> 0, ok=false
-    dec9_2 c = dec9_2::from_string("abc", ok);
-    TEST(!ok, "from_string(\"abc\") !ok");
+    // "abc" -> 0, INVALID
+    dec9_2 c = dec9_2::from_string("abc", result);
+    TEST(result == ParseResult::INVALID, "from_string(\"abc\") INVALID");
     TEST(c.raw() == 0, "from_string(\"abc\") == 0");
 
-    // "12.34.56" -> 0, ok=false (multiple dots)
-    dec9_2 d = dec9_2::from_string("12.34.56", ok);
-    TEST(!ok, "from_string(\"12.34.56\") !ok");
+    // "12.34.56" -> 0, INVALID (multiple dots)
+    dec9_2 d = dec9_2::from_string("12.34.56", result);
+    TEST(result == ParseResult::INVALID, "from_string(\"12.34.56\") INVALID");
     TEST(d.raw() == 0, "from_string(\"12.34.56\") == 0");
 
-    // Just a sign "-" -> 0, ok=false
-    dec9_2 e = dec9_2::from_string("-", ok);
-    TEST(!ok, "from_string(\"-\") !ok");
+    // Just a sign "-" -> 0, INVALID
+    dec9_2 e = dec9_2::from_string("-", result);
+    TEST(result == ParseResult::INVALID, "from_string(\"-\") INVALID");
     TEST(e.raw() == 0, "from_string(\"-\") == 0");
 
-    // Just a sign "+" -> 0, ok=false
-    dec9_2 f = dec9_2::from_string("+", ok);
-    TEST(!ok, "from_string(\"+\") !ok");
+    // Just a sign "+" -> 0, INVALID
+    dec9_2 f = dec9_2::from_string("+", result);
+    TEST(result == ParseResult::INVALID, "from_string(\"+\") INVALID");
     TEST(f.raw() == 0, "from_string(\"+\") == 0");
 
-    // "12a.34" -> 0, ok=false
-    dec9_2 g = dec9_2::from_string("12a.34", ok);
-    TEST(!ok, "from_string(\"12a.34\") !ok");
+    // "12a.34" -> 0, INVALID
+    dec9_2 g = dec9_2::from_string("12a.34", result);
+    TEST(result == ParseResult::INVALID, "from_string(\"12a.34\") INVALID");
     TEST(g.raw() == 0, "from_string(\"12a.34\") == 0");
 
-    // "12.3a" -> 0, ok=false
-    dec9_2 h = dec9_2::from_string("12.3a", ok);
-    TEST(!ok, "from_string(\"12.3a\") !ok");
+    // "12.3a" -> 0, INVALID
+    dec9_2 h = dec9_2::from_string("12.3a", result);
+    TEST(result == ParseResult::INVALID, "from_string(\"12.3a\") INVALID");
     TEST(h.raw() == 0, "from_string(\"12.3a\") == 0");
 
-    // Just a dot "." -> 0, ok=false (int_part=0, no frac digits after dot...)
-    // Actually: "." -> p starts at '.', int_part loop finds '.' immediately,
-    // then frac loop finds '\0', so frac_part=0, result=0, ok=true.
-    // Let's check what the implementation does.
-    dec9_2 i = dec9_2::from_string(".", ok);
-    // The implementation: p=".", while (*p && *p != '.') skips nothing, then
-    // if (*p == '.') yes, p++, while (*p) no. So int_part=0, frac_part=0, result=0.
-    // ok is set to true because the string was parseable.
-    TEST(ok || i.raw() == 0, "from_string(\".\") parses or fails");
+    // Just a dot "." -> parses as 0.00, OK
+    dec9_2 i = dec9_2::from_string(".", result);
+    TEST(result == ParseResult::OK || i.raw() == 0, "from_string(\".\") parses or fails");
 }
 
 /* ============================================================================
@@ -215,37 +200,37 @@ static void test_from_string_extra_precision()
 {
     std::printf("=== from_string extra precision ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
     // "1.234" for Scale=2: extra digit is ignored (truncated, not rounded)
     // int_part=1, frac_part=23 (first 2 digits), result=1*100+23=123
-    dec9_2 a = dec9_2::from_string("1.234", ok);
-    TEST(ok, "from_string(\"1.234\") ok");
+    dec9_2 a = dec9_2::from_string("1.234", result);
+    TEST(result == ParseResult::OK, "from_string(\"1.234\") OK");
     TEST(a.raw() == 123, "from_string(\"1.234\").raw() == 123 (extra digit truncated)");
 
     // "1.239" for Scale=2: extra digit ignored
-    dec9_2 b = dec9_2::from_string("1.239", ok);
-    TEST(ok, "from_string(\"1.239\") ok");
+    dec9_2 b = dec9_2::from_string("1.239", result);
+    TEST(result == ParseResult::OK, "from_string(\"1.239\") OK");
     TEST(b.raw() == 123, "from_string(\"1.239\").raw() == 123 (extra digit truncated)");
 
     // "1.2" for Scale=2: padded to "1.20"
-    dec9_2 c = dec9_2::from_string("1.2", ok);
-    TEST(ok, "from_string(\"1.2\") ok");
+    dec9_2 c = dec9_2::from_string("1.2", result);
+    TEST(result == ParseResult::OK, "from_string(\"1.2\") OK");
     TEST(c.raw() == 120, "from_string(\"1.2\").raw() == 120");
 
     // "1." for Scale=2: treated as "1.00"
-    dec9_2 d = dec9_2::from_string("1.", ok);
-    TEST(ok, "from_string(\"1.\") ok");
+    dec9_2 d = dec9_2::from_string("1.", result);
+    TEST(result == ParseResult::OK, "from_string(\"1.\") OK");
     TEST(d.raw() == 100, "from_string(\"1.\").raw() == 100");
 
     // Scale=4: "1.23" -> 1.2300
-    dec9_4 e = dec9_4::from_string("1.23", ok);
-    TEST(ok, "dec9_4 from_string(\"1.23\") ok");
+    dec9_4 e = dec9_4::from_string("1.23", result);
+    TEST(result == ParseResult::OK, "dec9_4 from_string(\"1.23\") OK");
     TEST(e.raw() == 12300, "dec9_4 from_string(\"1.23\").raw() == 12300");
 
     // Scale=4: "1.23456" -> extra digits ignored
-    dec9_4 f = dec9_4::from_string("1.23456", ok);
-    TEST(ok, "dec9_4 from_string(\"1.23456\") ok");
+    dec9_4 f = dec9_4::from_string("1.23456", result);
+    TEST(result == ParseResult::OK, "dec9_4 from_string(\"1.23456\") OK");
     TEST(f.raw() == 12345, "dec9_4 from_string(\"1.23456\").raw() == 12345");
 }
 
@@ -257,31 +242,31 @@ static void test_from_string_large()
 {
     std::printf("=== from_string large ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
     // Near max_raw for dec9_2: max value = 9999999.99
-    dec9_2 a = dec9_2::from_string("9999999.99", ok);
-    TEST(ok, "from_string(\"9999999.99\") ok");
+    dec9_2 a = dec9_2::from_string("9999999.99", result);
+    TEST(result == ParseResult::OK, "from_string(\"9999999.99\") OK");
     TEST(a.raw() == 999999999, "from_string(\"9999999.99\").raw() == max_raw");
 
     // Overflow: saturates to max
-    dec9_2 b = dec9_2::from_string("99999999.99", ok);
-    TEST(ok, "from_string(\"99999999.99\") ok (saturates)");
+    dec9_2 b = dec9_2::from_string("99999999.99", result);
+    TEST(result == ParseResult::SATURATED, "from_string(\"99999999.99\") SATURATED");
     TEST(b.raw() == 999999999, "from_string(\"99999999.99\") saturates to max_raw");
 
     // Negative overflow: saturates to min
-    dec9_2 c = dec9_2::from_string("-99999999.99", ok);
-    TEST(ok, "from_string(\"-99999999.99\") ok (saturates)");
+    dec9_2 c = dec9_2::from_string("-99999999.99", result);
+    TEST(result == ParseResult::SATURATED, "from_string(\"-99999999.99\") SATURATED");
     TEST(c.raw() == -999999999, "from_string(\"-99999999.99\") saturates to min_raw");
 
     // dec18_2 large
-    dec18_2 d = dec18_2::from_string("9999999999999999.99", ok);
-    TEST(ok, "dec18_2 from_string(\"9999999999999999.99\") ok");
+    dec18_2 d = dec18_2::from_string("9999999999999999.99", result);
+    TEST(result == ParseResult::OK, "dec18_2 from_string(\"9999999999999999.99\") OK");
     TEST(d.raw() == 999999999999999999LL, "dec18_2 from_string large -> max_raw");
 
     // dec18_2 overflow
-    dec18_2 e = dec18_2::from_string("99999999999999999.99", ok);
-    TEST(ok, "dec18_2 from_string overflow ok (saturates)");
+    dec18_2 e = dec18_2::from_string("99999999999999999.99", result);
+    TEST(result == ParseResult::SATURATED, "dec18_2 from_string overflow SATURATED");
     TEST(e.raw() == 999999999999999999LL, "dec18_2 from_string overflow -> max_raw");
 }
 
@@ -422,66 +407,66 @@ static void test_round_trip()
 {
     std::printf("=== from_string + to_string round-trip ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
     // Positive
     const char* s1 = "123.45";
-    dec9_2 a = dec9_2::from_string(s1, ok);
-    TEST(ok, "round-trip: parse ok");
+    dec9_2 a = dec9_2::from_string(s1, result);
+    TEST(result == ParseResult::OK, "round-trip: parse OK");
     std::string r1 = a.to_string();
     TEST(r1 == s1, "round-trip: 123.45");
 
     // Negative
     const char* s2 = "-123.45";
-    dec9_2 b = dec9_2::from_string(s2, ok);
-    TEST(ok, "round-trip: parse ok");
+    dec9_2 b = dec9_2::from_string(s2, result);
+    TEST(result == ParseResult::OK, "round-trip: parse OK");
     std::string r2 = b.to_string();
     TEST(r2 == s2, "round-trip: -123.45");
 
     // Zero
     const char* s3 = "0.00";
-    dec9_2 c = dec9_2::from_string(s3, ok);
-    TEST(ok, "round-trip: parse ok");
+    dec9_2 c = dec9_2::from_string(s3, result);
+    TEST(result == ParseResult::OK, "round-trip: parse OK");
     std::string r3 = c.to_string();
     TEST(r3 == s3, "round-trip: 0.00");
 
     // Integer value
     const char* s4 = "42.00";
-    dec9_2 d = dec9_2::from_string(s4, ok);
-    TEST(ok, "round-trip: parse ok");
+    dec9_2 d = dec9_2::from_string(s4, result);
+    TEST(result == ParseResult::OK, "round-trip: parse OK");
     std::string r4 = d.to_string();
     TEST(r4 == s4, "round-trip: 42.00");
 
     // Small decimal
     const char* s5 = "0.01";
-    dec9_2 e = dec9_2::from_string(s5, ok);
-    TEST(ok, "round-trip: parse ok");
+    dec9_2 e = dec9_2::from_string(s5, result);
+    TEST(result == ParseResult::OK, "round-trip: parse OK");
     std::string r5 = e.to_string();
     TEST(r5 == s5, "round-trip: 0.01");
 
     // Large value
     const char* s6 = "9999999.99";
-    dec9_2 f = dec9_2::from_string(s6, ok);
-    TEST(ok, "round-trip: parse ok");
+    dec9_2 f = dec9_2::from_string(s6, result);
+    TEST(result == ParseResult::OK, "round-trip: parse OK");
     std::string r6 = f.to_string();
     TEST(r6 == s6, "round-trip: 9999999.99");
 
     // Without decimal point: "42" -> "42.00"
-    dec9_2 g = dec9_2::from_string("42", ok);
-    TEST(ok, "round-trip: parse ok");
+    dec9_2 g = dec9_2::from_string("42", result);
+    TEST(result == ParseResult::OK, "round-trip: parse OK");
     TEST(g.to_string() == "42.00", "round-trip: 42 -> 42.00");
 
     // dec18_2 round-trip
     const char* s7 = "1234567890.12";
-    dec18_2 h = dec18_2::from_string(s7, ok);
-    TEST(ok, "dec18_2 round-trip: parse ok");
+    dec18_2 h = dec18_2::from_string(s7, result);
+    TEST(result == ParseResult::OK, "dec18_2 round-trip: parse OK");
     std::string r7 = h.to_string();
     TEST(r7 == s7, "dec18_2 round-trip: 1234567890.12");
 
     // dec9_4 round-trip
     const char* s8 = "1.2345";
-    dec9_4 i = dec9_4::from_string(s8, ok);
-    TEST(ok, "dec9_4 round-trip: parse ok");
+    dec9_4 i = dec9_4::from_string(s8, result);
+    TEST(result == ParseResult::OK, "dec9_4 round-trip: parse OK");
     std::string r8 = i.to_string();
     TEST(r8 == s8, "dec9_4 round-trip: 1.2345");
 }
@@ -550,19 +535,19 @@ static void test_from_string_dec18()
 {
     std::printf("=== from_string dec18_2 ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
-    dec18_2 a = dec18_2::from_string("1234567890.12", ok);
-    TEST(ok, "dec18_2 from_string ok");
+    dec18_2 a = dec18_2::from_string("1234567890.12", result);
+    TEST(result == ParseResult::OK, "dec18_2 from_string OK");
     TEST(a.raw() == 123456789012LL, "dec18_2 from_string raw");
 
-    dec18_2 b = dec18_2::from_string("-1234567890.12", ok);
-    TEST(ok, "dec18_2 from_string negative ok");
+    dec18_2 b = dec18_2::from_string("-1234567890.12", result);
+    TEST(result == ParseResult::OK, "dec18_2 from_string negative OK");
     TEST(b.raw() == -123456789012LL, "dec18_2 from_string negative raw");
 
     // Large
-    dec18_2 c = dec18_2::from_string("9999999999999999.99", ok);
-    TEST(ok, "dec18_2 from_string large ok");
+    dec18_2 c = dec18_2::from_string("9999999999999999.99", result);
+    TEST(result == ParseResult::OK, "dec18_2 from_string large OK");
     TEST(c.raw() == 999999999999999999LL, "dec18_2 from_string large -> max_raw");
 }
 
@@ -574,24 +559,24 @@ static void test_from_string_dec9_4()
 {
     std::printf("=== from_string dec9_4 ===\n");
 
-    bool ok = false;
+    ParseResult result;
 
-    dec9_4 a = dec9_4::from_string("123.4567", ok);
-    TEST(ok, "dec9_4 from_string ok");
+    dec9_4 a = dec9_4::from_string("123.4567", result);
+    TEST(result == ParseResult::OK, "dec9_4 from_string OK");
     TEST(a.raw() == 1234567, "dec9_4 from_string raw");
 
-    dec9_4 b = dec9_4::from_string("0.0001", ok);
-    TEST(ok, "dec9_4 from_string small ok");
+    dec9_4 b = dec9_4::from_string("0.0001", result);
+    TEST(result == ParseResult::OK, "dec9_4 from_string small OK");
     TEST(b.raw() == 1, "dec9_4 from_string 0.0001 -> raw 1");
 
     // Extra precision truncated
-    dec9_4 c = dec9_4::from_string("1.23456789", ok);
-    TEST(ok, "dec9_4 from_string extra precision ok");
+    dec9_4 c = dec9_4::from_string("1.23456789", result);
+    TEST(result == ParseResult::OK, "dec9_4 from_string extra precision OK");
     TEST(c.raw() == 12345, "dec9_4 from_string extra digits truncated");
 
     // Round-trip
-    dec9_4 d = dec9_4::from_string("123.4567", ok);
-    TEST(ok, "dec9_4 round-trip parse ok");
+    dec9_4 d = dec9_4::from_string("123.4567", result);
+    TEST(result == ParseResult::OK, "dec9_4 round-trip parse OK");
     TEST(d.to_string() == "123.4567", "dec9_4 round-trip");
 }
 

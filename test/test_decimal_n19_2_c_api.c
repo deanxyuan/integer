@@ -14,19 +14,8 @@ int main(void) {
 }
 #else
 
-#include <stdio.h>
-#include <math.h>
+#include "testfx.h"
 #include <string.h>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) TEST(fabs((double)(a) - (double)(b)) < (eps), #a " ~= " #b)
 
 /* ============================================================================
  *  Construction & Conversion
@@ -120,45 +109,45 @@ static void test_string(void)
     char buf[64];
     int len;
 
-    /* to_str basic */
+    /* to_string basic */
     fx_dec_n19_2 x = fx_dec_n19_2_from_raw(12345); /* 123.45 */
-    len = fx_dec_n19_2_to_str(x, buf, sizeof(buf));
-    TEST(len > 0 && strcmp(buf, "123.45") == 0, "to_str(123.45)");
+    len = fx_dec_n19_2_to_string(x, buf, sizeof(buf));
+    TEST(len > 0 && strcmp(buf, "123.45") == 0, "to_string(123.45)");
 
-    /* to_str negative */
+    /* to_string negative */
     x = fx_dec_n19_2_from_raw(-500); /* -5.00 */
-    len = fx_dec_n19_2_to_str(x, buf, sizeof(buf));
-    TEST(len > 0 && strcmp(buf, "-5.00") == 0, "to_str(-5.00)");
+    len = fx_dec_n19_2_to_string(x, buf, sizeof(buf));
+    TEST(len > 0 && strcmp(buf, "-5.00") == 0, "to_string(-5.00)");
 
-    /* to_str zero */
+    /* to_string zero */
     x = fx_dec_n19_2_from_raw(0);
-    len = fx_dec_n19_2_to_str(x, buf, sizeof(buf));
-    TEST(len > 0 && strcmp(buf, "0.00") == 0, "to_str(0.00)");
+    len = fx_dec_n19_2_to_string(x, buf, sizeof(buf));
+    TEST(len > 0 && strcmp(buf, "0.00") == 0, "to_string(0.00)");
 
-    /* from_str basic */
-    x = fx_dec_n19_2_from_str("123.45");
-    TEST(x.raw == 12345, "from_str(123.45).raw == 12345");
+    /* from_string basic */
+    x = fx_dec_n19_2_from_string("123.45");
+    TEST(x.raw == 12345, "from_string(123.45).raw == 12345");
 
-    x = fx_dec_n19_2_from_str("-0.50");
-    TEST(x.raw == -50, "from_str(-0.50).raw == -50");
+    x = fx_dec_n19_2_from_string("-0.50");
+    TEST(x.raw == -50, "from_string(-0.50).raw == -50");
 
-    x = fx_dec_n19_2_from_str("42");
-    TEST(x.raw == 4200, "from_str(42).raw == 4200");
+    x = fx_dec_n19_2_from_string("42");
+    TEST(x.raw == 4200, "from_string(42).raw == 4200");
 
-    /* from_str large value */
-    x = fx_dec_n19_2_from_str("99999999999999999.99");
-    TEST(x.raw == FX_DEC_N19_2_MAX_RAW, "from_str(MAX)");
+    /* from_string large value */
+    x = fx_dec_n19_2_from_string("99999999999999999.99");
+    TEST(x.raw == FX_DEC_N19_2_MAX_RAW, "from_string(MAX)");
 
-    /* try_from_str error */
+    /* try_from_string error */
     fx_dec_n19_2 out;
-    TEST(fx_dec_n19_2_try_from_str(NULL, &out) == -1, "try_from_str(NULL)");
-    TEST(fx_dec_n19_2_try_from_str("", &out) == -1, "try_from_str(\"\")");
-    TEST(fx_dec_n19_2_try_from_str("abc", &out) == -1, "try_from_str(abc)");
+    TEST(fx_dec_n19_2_try_from_string(NULL, &out) == -1, "try_from_string(NULL)");
+    TEST(fx_dec_n19_2_try_from_string("", &out) == -1, "try_from_string(\"\")");
+    TEST(fx_dec_n19_2_try_from_string("abc", &out) == -1, "try_from_string(abc)");
 
-    /* to_str large value */
+    /* to_string large value */
     x = fx_dec_n19_2_from_raw(FX_DEC_N19_2_MAX_RAW);
-    len = fx_dec_n19_2_to_str(x, buf, sizeof(buf));
-    TEST(len > 0 && strcmp(buf, "99999999999999999.99") == 0, "to_str(MAX)");
+    len = fx_dec_n19_2_to_string(x, buf, sizeof(buf));
+    TEST(len > 0 && strcmp(buf, "99999999999999999.99") == 0, "to_string(MAX)");
 }
 
 /* ============================================================================

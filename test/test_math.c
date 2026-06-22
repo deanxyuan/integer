@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file test_math.c
  * @brief Q16.16 超越函数测试
  *
@@ -16,23 +16,8 @@
  */
 
 #include "fx/fx.h"
-#include "fx/math.h"
-#include <stdio.h>
-#include <math.h>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) do { \
-    double _a = (double)(a), _b = (double)(b), _e = (double)(eps); \
-    double _diff = _a - _b; if (_diff < 0) _diff = -_diff; \
-    TEST(_diff < _e, #a " ≈ " #b); \
-} while(0)
+#include "fx/math/math.h"
+#include "testfx.h"
 
 /* ============================================================================
  *  sqrt 测试
@@ -511,6 +496,55 @@ static void test_cos_fast(void)
 }
 
 /* ============================================================================
+ *  pow 负底数测试
+ * ============================================================================ */
+
+static void test_pow_negative_base(void)
+{
+    printf("=== pow negative base ===\n");
+
+    /* pow(-2, 3) should be approximately -8 */
+    fx_q16 base = fx_q16_from_double(-2.0);
+    fx_q16 exp = fx_q16_from_double(3.0);
+    fx_q16 r = fx_q16_pow(base, exp);
+    double expected = -8.0;
+    double actual = fx_q16_to_double(r);
+    TEST(actual > expected - 0.1 && actual < expected + 0.1,
+         "pow(-2, 3) should be approximately -8");
+
+    /* pow(-3, 2) should be approximately 9 */
+    base = fx_q16_from_double(-3.0);
+    exp = fx_q16_from_double(2.0);
+    r = fx_q16_pow(base, exp);
+    TEST_FLOAT_EQ(fx_q16_to_double(r), 9.0, 0.1);
+
+    /* pow(-2, -1) should be approximately -0.5 */
+    base = fx_q16_from_double(-2.0);
+    exp = fx_q16_from_double(-1.0);
+    r = fx_q16_pow(base, exp);
+    TEST_FLOAT_EQ(fx_q16_to_double(r), -0.5, 0.01);
+}
+
+/* ============================================================================
+ *  sqrt(MAX) 测试
+ * ============================================================================ */
+
+static void test_sqrt_max(void)
+{
+    printf("=== sqrt(MAX) ===\n");
+
+    /* sqrt(MAX) should not overflow or return garbage */
+    fx_q16 max_val = FX_Q16_MAX;
+    fx_q16 sr = fx_q16_sqrt(max_val);
+    TEST(fx_q16_to_double(sr) > 0.0, "sqrt(MAX) should be positive");
+    TEST(fx_q16_to_double(sr) < fx_q16_to_double(max_val),
+         "sqrt(MAX) should be less than MAX");
+
+    /* sqrt(MAX) ≈ 181.019 (sqrt(32767.99998)) */
+    TEST_FLOAT_EQ(fx_q16_to_double(sr), 181.019, 0.1);
+}
+
+/* ============================================================================
  *  main
  * ============================================================================ */
 
@@ -529,6 +563,8 @@ int main(void)
     test_clamp_min_max();
     test_sin_fast();
     test_cos_fast();
+    test_pow_negative_base();
+    test_sqrt_max();
 
     printf("\n--- Results: %d passed, %d failed ---\n", g_pass, g_fail);
     return g_fail > 0 ? 1 : 0;

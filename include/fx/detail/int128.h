@@ -1,7 +1,7 @@
-#pragma once
+﻿#pragma once
 
-#include "platform.h"
-#include "../bit_ops.h"
+#include "fx/detail/platform.h"
+#include "fx/common/bit_ops.h"
 
 #include <cstdint>
 

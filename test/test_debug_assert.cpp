@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file test_debug_assert.cpp
  * @brief FX_DEBUG 溢出断言机制测试
  *
@@ -7,17 +7,9 @@
 
 #include "fx/detail/assert.h"
 #include "fx/fx.hpp"
-#include <cstdio>
+#include "testfx.h"
 #include <cstring>
 #include <csignal>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 /* ============================================================================
  *  自定义断言处理器测试

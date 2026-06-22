@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file test_formats.c
  * @brief Q1.15 / Q8.24 / Q32.32 C API 验收测试
  *
@@ -7,18 +7,7 @@
  */
 
 #include "fx/fx.h"
-#include <stdio.h>
-#include <math.h>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) TEST(fabs((double)(a) - (double)(b)) < (eps), #a " == " #b)
+#include "testfx.h"
 
 /* ============================================================================
  *  Q1.15 测试
@@ -97,13 +86,13 @@ static void test_q1_15_arithmetic(void)
     r = fx_q1_15_abs(fx_q1_15_neg(a));
     TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.25f, 1e-4f);
 
-    /* neg(MIN) saturates to MAX */
-    r = fx_q1_15_neg(FX_Q1_15_MIN);
-    TEST(r.raw == INT16_MAX, "Q1.15 neg(MIN) saturates to MAX");
+    /* neg_sat(MIN) saturates to MAX */
+    r = fx_q1_15_neg_sat(FX_Q1_15_MIN);
+    TEST(r.raw == INT16_MAX, "Q1.15 neg_sat(MIN) saturates to MAX");
 
-    /* abs(MIN) saturates to MAX */
-    r = fx_q1_15_abs(FX_Q1_15_MIN);
-    TEST(r.raw == INT16_MAX, "Q1.15 abs(MIN) saturates to MAX");
+    /* abs_sat(MIN) saturates to MAX */
+    r = fx_q1_15_abs_sat(FX_Q1_15_MIN);
+    TEST(r.raw == INT16_MAX, "Q1.15 abs_sat(MIN) saturates to MAX");
 
     /* negative * negative */
     a = fx_q1_15_from_float(-0.5f);
@@ -127,6 +116,7 @@ static void test_q1_15_saturating(void)
     TEST(r.raw == INT16_MIN, "Q1.15 sub_sat saturates to MIN");
 
     /* div by zero */
+#if !FX_DEBUG
     a = fx_q1_15_from_float(0.5f);
     b = fx_q1_15_from_raw(0);
     r = fx_q1_15_div_sat(a, b);
@@ -139,12 +129,16 @@ static void test_q1_15_saturating(void)
     a = fx_q1_15_from_raw(0);
     r = fx_q1_15_div_sat(a, b);
     TEST(r.raw == 0, "Q1.15 div_sat(0, 0) == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 static void test_q1_15_division_edges(void)
 {
     printf("=== Q1.15 Division Edges ===\n");
 
+#if !FX_DEBUG
     fx_q1_15 a = fx_q1_15_from_float(0.5f);
     fx_q1_15 b = fx_q1_15_from_raw(0);
     fx_q1_15 r = fx_q1_15_div(a, b);
@@ -157,6 +151,9 @@ static void test_q1_15_division_edges(void)
     a = fx_q1_15_from_raw(0);
     r = fx_q1_15_div(a, b);
     TEST(r.raw == 0, "Q1.15 0 / 0 == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 static void test_q1_15_comparison(void)
@@ -265,13 +262,13 @@ static void test_q8_24_arithmetic(void)
     r = fx_q8_24_abs(fx_q8_24_neg(a));
     TEST_FLOAT_EQ(fx_q8_24_to_float(r), 3.0f, 1e-6f);
 
-    /* neg(MIN) saturates to MAX */
-    r = fx_q8_24_neg(FX_Q8_24_MIN);
-    TEST(r.raw == INT32_MAX, "Q8.24 neg(MIN) saturates to MAX");
+    /* neg_sat(MIN) saturates to MAX */
+    r = fx_q8_24_neg_sat(FX_Q8_24_MIN);
+    TEST(r.raw == INT32_MAX, "Q8.24 neg_sat(MIN) saturates to MAX");
 
-    /* abs(MIN) saturates to MAX */
-    r = fx_q8_24_abs(FX_Q8_24_MIN);
-    TEST(r.raw == INT32_MAX, "Q8.24 abs(MIN) saturates to MAX");
+    /* abs_sat(MIN) saturates to MAX */
+    r = fx_q8_24_abs_sat(FX_Q8_24_MIN);
+    TEST(r.raw == INT32_MAX, "Q8.24 abs_sat(MIN) saturates to MAX");
 
     /* negative * negative */
     a = fx_q8_24_from_float(-2.0f);
@@ -301,6 +298,7 @@ static void test_q8_24_saturating(void)
     TEST(r.raw == INT32_MAX, "Q8.24 mul_sat saturates large values");
 
     /* div by zero */
+#if !FX_DEBUG
     a = fx_q8_24_from_float(1.0f);
     b = fx_q8_24_from_raw(0);
     r = fx_q8_24_div_sat(a, b);
@@ -313,12 +311,16 @@ static void test_q8_24_saturating(void)
     a = fx_q8_24_from_raw(0);
     r = fx_q8_24_div_sat(a, b);
     TEST(r.raw == 0, "Q8.24 div_sat(0, 0) == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 static void test_q8_24_division_edges(void)
 {
     printf("=== Q8.24 Division Edges ===\n");
 
+#if !FX_DEBUG
     fx_q8_24 a = fx_q8_24_from_float(5.0f);
     fx_q8_24 b = fx_q8_24_from_raw(0);
     fx_q8_24 r = fx_q8_24_div(a, b);
@@ -331,6 +333,9 @@ static void test_q8_24_division_edges(void)
     a = fx_q8_24_from_raw(0);
     r = fx_q8_24_div(a, b);
     TEST(r.raw == 0, "Q8.24 0 / 0 == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 static void test_q8_24_comparison(void)
@@ -434,13 +439,13 @@ static void test_q32_32_arithmetic(void)
     r = fx_q32_32_abs(fx_q32_32_neg(a));
     TEST_FLOAT_EQ(fx_q32_32_to_double(r), 3.0, 1e-9);
 
-    /* neg(MIN) saturates to MAX */
-    r = fx_q32_32_neg(FX_Q32_32_MIN);
-    TEST(r.raw == INT64_MAX, "Q32.32 neg(MIN) saturates to MAX");
+    /* neg_sat(MIN) saturates to MAX */
+    r = fx_q32_32_neg_sat(FX_Q32_32_MIN);
+    TEST(r.raw == INT64_MAX, "Q32.32 neg_sat(MIN) saturates to MAX");
 
-    /* abs(MIN) saturates to MAX */
-    r = fx_q32_32_abs(FX_Q32_32_MIN);
-    TEST(r.raw == INT64_MAX, "Q32.32 abs(MIN) saturates to MAX");
+    /* abs_sat(MIN) saturates to MAX */
+    r = fx_q32_32_abs_sat(FX_Q32_32_MIN);
+    TEST(r.raw == INT64_MAX, "Q32.32 abs_sat(MIN) saturates to MAX");
 
 #if defined(FX_HAS_INT128)
     /* mul */
@@ -495,6 +500,7 @@ static void test_q32_32_saturating(void)
     TEST(r.raw == INT64_MAX, "Q32.32 mul_sat saturates large values");
 
     /* div by zero */
+#if !FX_DEBUG
     a = fx_q32_32_from_double(1.0);
     b = fx_q32_32_from_raw(0);
     r = fx_q32_32_div_sat(a, b);
@@ -508,6 +514,9 @@ static void test_q32_32_saturating(void)
     r = fx_q32_32_div_sat(a, b);
     TEST(r.raw == 0, "Q32.32 div_sat(0, 0) == 0");
 #else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
+#else
     printf("  (skipping mul_sat/div_sat: no 128-bit support)\n");
 #endif
 }
@@ -517,6 +526,7 @@ static void test_q32_32_division_edges(void)
     printf("=== Q32.32 Division Edges ===\n");
 
 #if defined(FX_HAS_INT128)
+#if !FX_DEBUG
     fx_q32_32 a = fx_q32_32_from_double(5.0);
     fx_q32_32 b = fx_q32_32_from_raw(0);
     fx_q32_32 r = fx_q32_32_div(a, b);
@@ -529,6 +539,9 @@ static void test_q32_32_division_edges(void)
     a = fx_q32_32_from_raw(0);
     r = fx_q32_32_div(a, b);
     TEST(r.raw == 0, "Q32.32 0 / 0 == 0");
+#else
+    printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 #else
     printf("  (skipping: no 128-bit support)\n");
 #endif
@@ -558,6 +571,154 @@ static void test_q32_32_comparison(void)
 }
 
 /* ============================================================================
+ *  补充关键测试（来自 review 文档）
+ * ============================================================================ */
+
+static void test_q1_15_to_int_edge_cases(void)
+{
+    printf("=== Q1.15 to_int Edge Cases ===\n");
+
+    /* to_int(-1.0) should return -1 (was a bug) */
+    fx_q1_15 x = fx_q1_15_from_float(-1.0f);
+    TEST(fx_q1_15_to_int(x) == -1, "to_int(-1.0) == -1");
+
+    /* to_int(0.0) should return 0 */
+    x = fx_q1_15_from_float(0.0f);
+    TEST(fx_q1_15_to_int(x) == 0, "to_int(0.0) == 0");
+
+    /* to_int(0.75) should return 0 (truncation toward zero) */
+    x = fx_q1_15_from_float(0.75f);
+    TEST(fx_q1_15_to_int(x) == 0, "to_int(0.75) == 0");
+
+    /* to_int(-0.75) should return 0 (truncation toward zero) */
+    x = fx_q1_15_from_float(-0.75f);
+    TEST(fx_q1_15_to_int(x) == 0, "to_int(-0.75) == 0");
+}
+
+static void test_q1_15_mul_sat_boundary(void)
+{
+    printf("=== Q1.15 mul_sat Boundary ===\n");
+
+    /* mul_sat(MAX, MAX) — HALF_UP rounds to 32766, no saturation needed */
+    fx_q1_15 r = fx_q1_15_mul_sat(FX_Q1_15_MAX, FX_Q1_15_MAX);
+    TEST(r.raw == 32766, "mul_sat(MAX, MAX) == 32766");
+
+    /* mul_sat(MIN, MIN) — product overflows, saturates to MAX */
+    r = fx_q1_15_mul_sat(FX_Q1_15_MIN, FX_Q1_15_MIN);
+    TEST(r.raw == INT16_MAX, "mul_sat(MIN, MIN) == MAX");
+
+    /* mul_sat(MAX, MIN) — HALF_UP rounds to -32767, no saturation needed */
+    r = fx_q1_15_mul_sat(FX_Q1_15_MAX, FX_Q1_15_MIN);
+    TEST(r.raw == -32767, "mul_sat(MAX, MIN) == -32767");
+}
+
+static void test_q1_15_from_float_nan(void)
+{
+    printf("=== Q1.15 NaN/Inf Handling ===\n");
+
+    /* from_float(NaN) should return zero */
+    fx_q1_15 x = fx_q1_15_from_float(NAN);
+    TEST(x.raw == 0, "from_float(NaN) == 0");
+
+    /* from_float(INFINITY) should return MAX */
+    x = fx_q1_15_from_float(INFINITY);
+    TEST(x.raw == INT16_MAX, "from_float(INFINITY) == MAX");
+
+    /* from_float(-INFINITY) should return MIN */
+    x = fx_q1_15_from_float(-INFINITY);
+    TEST(x.raw == INT16_MIN, "from_float(-INFINITY) == MIN");
+
+    /* from_double(NaN) should return zero */
+    x = fx_q1_15_from_double(NAN);
+    TEST(x.raw == 0, "from_double(NaN) == 0");
+}
+
+static void test_q16_round_overflow(void)
+{
+    printf("=== Q16 Round Overflow ===\n");
+
+    /* round(MAX - 0.4) — close to MAX, rounds to nearest integer */
+    fx_q16 a = fx_q16_from_float(32767.4f);
+    fx_q16 r = fx_q16_round(a);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 32767.0f, 0.01f);
+
+    /* round(32767.6) — adding 0.5 bias overflows int32, should saturate */
+    a = fx_q16_from_float(32767.6f);
+    r = fx_q16_round(a);
+    TEST(r.raw == (INT32_MAX & (int32_t)~0xFFFF), "round(32767.6) saturates");
+
+    /* round(-100.7) — should round to -101 */
+    a = fx_q16_from_double(-100.7);
+    r = fx_q16_round(a);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), -101.0f, 0.01f);
+}
+
+static void test_q1_15_rounding_consistency(void)
+{
+    printf("=== Q1.15 Rounding Consistency ===\n");
+
+    /* Verify mul and div give consistent results:
+     * div(a, b) * b should approximately equal a.
+     * Only use pairs where |a| < |b| so the quotient stays in Q1.15 range [-1, 0.99997]. */
+    struct { float a; float b; } pairs[] = {
+        {  0.25f,  0.5f },
+        { -0.25f,  0.5f },
+        {  0.125f, 0.25f },
+        { -0.125f, 0.5f },
+        {  0.375f, 0.75f },
+    };
+
+    int n = (int)(sizeof(pairs) / sizeof(pairs[0]));
+    for (int i = 0; i < n; i++) {
+        fx_q1_15 a = fx_q1_15_from_float(pairs[i].a);
+        fx_q1_15 b = fx_q1_15_from_float(pairs[i].b);
+        fx_q1_15 quot = fx_q1_15_div(a, b);
+        fx_q1_15 back = fx_q1_15_mul(quot, b);
+        double diff = fabs(fx_q1_15_to_double(a) - fx_q1_15_to_double(back));
+        TEST(diff < 0.04, "div(a,b)*b ~ a");
+    }
+}
+
+static void test_q16_floor_ceil_round_trunc(void)
+{
+    printf("=== Q16 floor/ceil/round/trunc ===\n");
+
+    fx_q16 x;
+
+    /* floor(3.75) == 3.0 */
+    x = fx_q16_floor(fx_q16_from_float(3.75f));
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 3.0f, 1e-4f);
+
+    /* floor(-3.75) == -4.0 */
+    x = fx_q16_floor(fx_q16_from_float(-3.75f));
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -4.0f, 1e-4f);
+
+    /* ceil(3.25) == 4.0 */
+    x = fx_q16_ceil(fx_q16_from_float(3.25f));
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 4.0f, 1e-4f);
+
+    /* ceil(-3.25) == -3.0 */
+    x = fx_q16_ceil(fx_q16_from_float(-3.25f));
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -3.0f, 1e-4f);
+
+    /* round(3.5) == 4.0 */
+    x = fx_q16_round(fx_q16_from_float(3.5f));
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 4.0f, 1e-4f);
+
+    /* round(-3.5) == -4.0 */
+    x = fx_q16_round(fx_q16_from_float(-3.5f));
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -4.0f, 1e-4f);
+
+    /* trunc(3.75) == 3.0 */
+    x = fx_q16_trunc(fx_q16_from_float(3.75f));
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 3.0f, 1e-4f);
+
+    /* trunc(-3.75) == -3.0 */
+    x = fx_q16_trunc(fx_q16_from_float(-3.75f));
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -3.0f, 1e-4f);
+}
+
+/* ============================================================================
  *  main
  * ============================================================================ */
 
@@ -572,6 +733,10 @@ int main(void)
     test_q1_15_saturating();
     test_q1_15_division_edges();
     test_q1_15_comparison();
+    test_q1_15_to_int_edge_cases();
+    test_q1_15_mul_sat_boundary();
+    test_q1_15_from_float_nan();
+    test_q1_15_rounding_consistency();
 
     printf("\n");
 
@@ -582,6 +747,12 @@ int main(void)
     test_q8_24_saturating();
     test_q8_24_division_edges();
     test_q8_24_comparison();
+
+    printf("\n");
+
+    /* Q16 */
+    test_q16_round_overflow();
+    test_q16_floor_ceil_round_trunc();
 
     printf("\n");
 

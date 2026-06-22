@@ -1,21 +1,12 @@
-/**
+﻿/**
  * @file test_hash.cpp
  * @brief std::hash<fx::fixed_point<>> 特化测试
  */
 
 #include "fx/fx.hpp"
-#include <cstdio>
+#include "testfx.h"
 #include <functional>
 #include <cstdint>
-#include <cmath>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 /* ============================================================================
  *  基本哈希行为

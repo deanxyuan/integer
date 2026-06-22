@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 /**
  * @file fx.h
@@ -13,38 +13,38 @@
 #define FX_VERSION_PATCH 0
 
 /* 类型定义 */
-#include "types.h"
+#include "fx/common/types.h"
 
 /* Q1.15 运算 */
-#include "q1_15.h"
+#include "fx/q/q1_15.h"
 
 /* Q16.16 运算 */
-#include "q16.h"
+#include "fx/q/q16.h"
 
 /* Q8.24 运算 */
-#include "q8_24.h"
+#include "fx/q/q8_24.h"
 
 /* Q32.32 运算 */
-#include "q32_32.h"
+#include "fx/q/q32_32.h"
 
 /* Q64.64 运算 */
-#include "q64_64.h"
+#include "fx/q/q64_64.h"
 
 /* 超越函数 */
-#include "math.h"
+#include "fx/math/math.h"
 
 /* 位操作 */
-#include "bit_ops.h"
+#include "fx/common/bit_ops.h"
 
 /* SIMD 批量运算 */
-#include "simd_ops.h"
+#include "fx/simd/simd_ops.h"
 
 /* 十进制定点数 */
-#include "decimal/n9_2.h"
-#include "decimal/n18_2.h"
-#include "decimal/n18_4.h"
-#include "decimal/n18_6.h"
-#include "decimal/n18_8.h"
-#include "decimal/n19_2.h"
-#include "decimal/n19_4.h"
-#include "decimal/n19_6.h"
+#include "fx/decimal/n9_2.h"
+#include "fx/decimal/n18_2.h"
+#include "fx/decimal/n18_4.h"
+#include "fx/decimal/n18_6.h"
+#include "fx/decimal/n18_8.h"
+#include "fx/decimal/n19_2.h"
+#include "fx/decimal/n19_4.h"
+#include "fx/decimal/n19_6.h"

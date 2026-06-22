@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file test_simd.c
  * @brief SIMD 批量运算测试
  *
@@ -11,12 +11,11 @@
  */
 
 #include "fx/fx.h"
+#include "testfx.h"
 
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <math.h>
 
 /* ============================================================================
  *  测试框架（简易 assert 宏）
@@ -78,6 +77,14 @@ static void scalar_mul(const fx_q16* a, const fx_q16* b, fx_q16* out, size_t cou
     for (i = 0; i < count; i++) {
         int64_t prod = (int64_t)a[i].raw * b[i].raw;
         out[i].raw = (int32_t)(prod >> 16);
+    }
+}
+
+static void scalar_sub(const fx_q16* a, const fx_q16* b, fx_q16* out, size_t count)
+{
+    size_t i;
+    for (i = 0; i < count; i++) {
+        out[i].raw = a[i].raw - b[i].raw;
     }
 }
 
@@ -233,6 +240,35 @@ static void test_cos_array_256(void)
 }
 
 /* ============================================================================
+ *  测试：批量减法 — 1024 元素
+ * ============================================================================ */
+
+static void test_sub_array_1024(void)
+{
+    enum { N = 1024 };
+    fx_q16 a[N], b[N], out_simd[N], out_scalar[N];
+    size_t i;
+
+    /* 生成测试数据 */
+    for (i = 0; i < N; i++) {
+        a[i].raw = (int32_t)(i * 137 - 50000);  /* 有正有负 */
+        b[i].raw = (int32_t)(i * 73 + 20000);
+    }
+
+    /* 批量减法 */
+    fx_q16_sub_array(a, b, out_simd, N);
+
+    /* 标量参考 */
+    scalar_sub(a, b, out_scalar, N);
+
+    /* 对比 */
+    for (i = 0; i < N; i++) {
+        TEST_ASSERT_EQ(out_simd[i].raw, out_scalar[i].raw,
+                       "sub_array: element mismatch");
+    }
+}
+
+/* ============================================================================
  *  边界测试：空数组
  * ============================================================================ */
 
@@ -327,6 +363,14 @@ static void test_non_aligned_count(void)
         for (i = 0; i < N; i++) {
             TEST_ASSERT_EQ(out_simd[i].raw, out_scalar[i].raw,
                            "non-aligned mul: mismatch");
+        }
+
+        /* 减法 */
+        fx_q16_sub_array(a, b, out_simd, (size_t)N);
+        scalar_sub(a, b, out_scalar, (size_t)N);
+        for (i = 0; i < N; i++) {
+            TEST_ASSERT_EQ(out_simd[i].raw, out_scalar[i].raw,
+                           "non-aligned sub: mismatch");
         }
 
         free(a);
@@ -436,6 +480,7 @@ int main(void)
     /* 正确性测试 */
     test_add_array_1024();
     test_mul_array_1024();
+    test_sub_array_1024();
     test_sqrt_array_256();
     test_sin_array_256();
     test_cos_array_256();

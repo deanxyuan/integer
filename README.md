@@ -9,7 +9,7 @@ Header-only C/C++ library for deterministic fixed-point arithmetic.
 - **Complete math library**: sqrt, sin, cos, atan2, exp, log, pow
 - **Saturating arithmetic**: optional overflow clamping
 - **SIMD batch operations**: SSE2/AVX2/NEON auto-detection
-- **Zero dependencies**: header-only, C11/C++14 compatible
+- **Zero dependencies**: header-only, C99/C++14 compatible
 - **Cross-platform**: Linux, macOS, Windows (GCC, Clang, MSVC)
 
 ## Quick Start
@@ -127,6 +127,18 @@ ctest --test-dir build
 cmake -B build -DBUILD_EXAMPLES=ON
 cmake --build build
 ```
+
+## Compatibility
+
+| Standard | Status |
+|----------|--------|
+| C99 | Minimum required (C API) |
+| C++14 | Minimum required (C++ API, full constexpr support) |
+| C++11 | Compiles but constexpr degrades to inline (set `cxx_std_11` in CMake if needed) |
+
+> **Note**: The C++ API uses `constexpr` on most member functions and helpers.
+> On C++14+ these evaluate at compile time. On C++11 they compile as ordinary
+> `inline` functions — fully functional, but without compile-time evaluation.
 
 ## License
 

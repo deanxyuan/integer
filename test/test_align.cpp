@@ -1,20 +1,12 @@
-/**
+﻿/**
  * @file test_align.cpp
  * @brief align.h — Power-of-2 alignment and bit manipulation unit tests
  */
 
-#include "fx/align.h"
-#include <cstdio>
+#include "fx/common/align.h"
+#include "testfx.h"
 #include <cstdint>
 #include <limits>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
 
 /* ============================================================================
  *  fx_is_pow2

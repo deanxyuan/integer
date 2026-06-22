@@ -1,22 +1,10 @@
-/**
+﻿/**
  * @file test_decimal_sat.cc
  * @brief decimal template — saturating arithmetic and edge case tests
  */
 
-#include "fx/decimal.hpp"
-#include <cstdio>
-#include <cmath>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) \
-    TEST(std::fabs((double)(a) - (double)(b)) < (double)(eps), #a " ≈ " #b)
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 
 using namespace fx;
 
@@ -192,6 +180,7 @@ static void test_div_sat()
     TEST(r.raw() == 750, "div_sat: 7.50 / 1.00 = 7.50");
 
     // Division by zero: positive -> max_raw
+#if !FX_DEBUG
     dec9_2 zero = dec9_2::from_raw(0);
     dec9_2 pos = dec9_2::from_raw(500);
     r = pos.div_sat(zero);
@@ -205,6 +194,9 @@ static void test_div_sat()
     // Division by zero: zero -> 0
     r = zero.div_sat(zero);
     TEST(r.raw() == 0, "div_sat: 0 / 0 -> 0");
+#else
+    std::printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 
     // Negative / positive
     dec9_2 c = dec9_2::from_raw(-750);
@@ -487,9 +479,13 @@ static void test_boundary_values()
     dec9_2 neg_max = -max_val;
     TEST(neg_max.raw() == -999999999, "-max_raw = min_raw");
 
+#if !FX_DEBUG
     // -min_raw saturates to max_raw
     dec9_2 neg_min = -min_val;
     TEST(neg_min.raw() == 999999999, "-min_raw = max_raw (saturation)");
+#else
+    std::printf("  (skipping -min_raw: assert fires in Debug mode)\n");
+#endif
 
     // dec18_2 boundaries
     dec18_2 max18 = dec18_2::from_raw(999999999999999999LL);

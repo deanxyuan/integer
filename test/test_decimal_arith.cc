@@ -1,22 +1,10 @@
-/**
+﻿/**
  * @file test_decimal_arith.cc
  * @brief decimal template — arithmetic operator tests
  */
 
-#include "fx/decimal.hpp"
-#include <cstdio>
-#include <cmath>
-
-static int g_pass = 0;
-static int g_fail = 0;
-
-#define TEST(cond, msg) do { \
-    if (cond) { g_pass++; } \
-    else { g_fail++; std::printf("  FAIL: %s (line %d)\n", msg, __LINE__); } \
-} while(0)
-
-#define TEST_FLOAT_EQ(a, b, eps) \
-    TEST(std::fabs((double)(a) - (double)(b)) < (double)(eps), #a " ≈ " #b)
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 
 using namespace fx;
 
@@ -220,6 +208,7 @@ static void test_division_by_zero()
 {
     std::printf("=== Division by zero ===\n");
 
+#if !FX_DEBUG
     dec9_2 zero = dec9_2::from_raw(0);
 
     // Positive / 0 -> max_raw
@@ -235,6 +224,9 @@ static void test_division_by_zero()
     // 0 / 0 -> 0
     dec9_2 r3 = zero / zero;
     TEST(r3.raw() == 0, "0 / 0 = 0");
+#else
+    std::printf("  (skipping div-by-zero: assert fires in Debug mode)\n");
+#endif
 }
 
 /* ============================================================================
@@ -264,10 +256,14 @@ static void test_unary_negation()
     dec9_2 r4 = -(-a);
     TEST(r4.raw() == 300, "-(-3.00) = 3.00");
 
+#if !FX_DEBUG
     // -min_raw saturates to max_raw
     dec9_2 min_val = dec9_2::from_raw(-999999999);
     dec9_2 r5 = -min_val;
     TEST(r5.raw() == 999999999, "-min_raw = max_raw (saturation)");
+#else
+    std::printf("  (skipping -min_raw: assert fires in Debug mode)\n");
+#endif
 }
 
 /* ============================================================================
