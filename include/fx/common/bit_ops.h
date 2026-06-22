@@ -9,9 +9,9 @@
 
 #pragma once
 
-#include "fx/detail/platform.h"
-
 #include <stdint.h>
+
+#include "fx/detail/platform.h"
 
 #if defined(FX_COMPILER_MSVC)
 #include <intrin.h>

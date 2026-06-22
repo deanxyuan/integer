@@ -985,6 +985,96 @@ static inline FX_DEC_TY FX_DEC_FN(ceil)(FX_DEC_TY x)
 }
 
 /* ============================================================================
+ *  Mathematical functions
+ * ============================================================================ */
+
+/**
+ * Decimal square root.
+ * Uses Newton-Raphson integer iteration on raw * SCALE.
+ * Negative input returns ZERO.
+ *
+ * Algorithm: result.raw = isqrt(x.raw * SCALE)
+ * Because sqrt(v) * SCALE = sqrt(v * SCALE * SCALE) = sqrt(raw * SCALE)
+ *
+ * @param x Input value (decimal format)
+ * @return sqrt(x), decimal format. Negative input returns ZERO.
+ */
+static inline FX_DEC_TY FX_DEC_FN(sqrt)(FX_DEC_TY x)
+{
+    FX_DEC_TY zero = { 0 };
+    if (x.raw <= 0) return zero;
+
+#if defined(FX_DEC_NEEDS_WIDE) && defined(FX_HAS_INT128)
+    /* Wide path: use __int128 for raw * SCALE */
+    __int128 n = (__int128)x.raw * (__int128)FX_DEC_SCALE;
+    if (n <= 0) return zero;
+    /* Newton-Raphson on __int128 */
+    __int128 s = (__int128)1;
+    {
+        __int128 tmp = n;
+        int bits = 0;
+        while (tmp > 0) { bits++; tmp >>= 1; }
+        s = (__int128)1 << ((bits + 1) / 2);
+    }
+    {
+        int i;
+        for (i = 0; i < 8; i++) {
+            if (s <= 0) break;
+            s = (s + n / s) / 2;
+        }
+    }
+    if (s * s > n) s--;
+    if ((s + 1) * (s + 1) <= n) s++;
+    FX_DEC_TY r;
+    r.raw = (int64_t)s;
+    return r;
+#else
+    /* Narrow path: raw and SCALE are int64, product fits in int64 for P<=9 */
+    {
+        int64_t n = x.raw * FX_DEC_SCALE;
+        if (n <= 0) return zero;
+        /* 64-bit Newton-Raphson */
+        uint64_t un = (uint64_t)n;
+        uint64_t s;
+        {
+            uint64_t tmp = un;
+            int bits = 0;
+            while (tmp > 0) { bits++; tmp >>= 1; }
+            s = (uint64_t)1 << ((bits + 1) / 2);
+        }
+        {
+            int i;
+            for (i = 0; i < 6; i++) {
+                if (s == 0) break;
+                s = (s + un / s) / 2;
+            }
+        }
+        if (s * s > un) s--;
+        if ((s + 1) * (s + 1) <= un) s++;
+        FX_DEC_TY r;
+        r.raw = (int64_t)s;
+        return r;
+    }
+#endif
+}
+
+/**
+ * Decimal linear interpolation.
+ * lerp(a, b, t) = a + (b - a) * t
+ *
+ * @param a Start value
+ * @param b End value
+ * @param t Interpolation factor, typically in [0, 1]
+ * @return Interpolated value
+ */
+static inline FX_DEC_TY FX_DEC_FN(lerp)(FX_DEC_TY a, FX_DEC_TY b, FX_DEC_TY t)
+{
+    FX_DEC_TY diff = FX_DEC_FN(sub)(b, a);
+    FX_DEC_TY prod = FX_DEC_FN(mul)(diff, t);
+    return FX_DEC_FN(add)(a, prod);
+}
+
+/* ============================================================================
  *  Cleanup — undefine all configuration macros so the template can be
  *  re-included with different parameters in the same translation unit.
  * ============================================================================ */

@@ -700,4 +700,64 @@ static inline fx_dec_n19_6 fx_dec_n19_6_ceil(fx_dec_n19_6 x)
     return result;
 }
 
+/* ============================================================================
+ *  Mathematical functions
+ * ============================================================================ */
+
+/**
+ * Decimal square root (P=19, Scale=6 variant).
+ * Uses Newton-Raphson integer iteration on raw * SCALE with __int128.
+ * Negative input returns ZERO.
+ *
+ * Algorithm: result.raw = isqrt(x.raw * SCALE)
+ * Because sqrt(v) * SCALE = sqrt(v * SCALE * SCALE) = sqrt(raw * SCALE)
+ *
+ * @param x Input value (decimal format)
+ * @return sqrt(x), decimal format. Negative input returns ZERO.
+ */
+static inline fx_dec_n19_6 fx_dec_n19_6_sqrt(fx_dec_n19_6 x)
+{
+    fx_dec_n19_6 zero = { 0 };
+    if (x.raw <= 0) return zero;
+
+    __int128 n = x.raw * FX_DEC_N19_6_SCALE;
+    if (n <= 0) return zero;
+
+    /* Initial guess: 2^(bits/2) */
+    int bits = 0;
+    __int128 tmp = n;
+    while (tmp > 0) { bits++; tmp >>= 1; }
+    __int128 s = (__int128)1 << ((bits + 1) / 2);
+
+    /* Newton iterations (8 is sufficient for 128-bit) */
+    int i;
+    for (i = 0; i < 8; i++) {
+        if (s <= 0) break;
+        s = (s + n / s) / 2;
+    }
+    /* Correction */
+    if (s * s > n) s--;
+    if ((s + 1) * (s + 1) <= n) s++;
+
+    fx_dec_n19_6 r;
+    r.raw = s;
+    return r;
+}
+
+/**
+ * Decimal linear interpolation (P=19, Scale=6 variant).
+ * lerp(a, b, t) = a + (b - a) * t
+ *
+ * @param a Start value
+ * @param b End value
+ * @param t Interpolation factor, typically in [0, 1]
+ * @return Interpolated value
+ */
+static inline fx_dec_n19_6 fx_dec_n19_6_lerp(fx_dec_n19_6 a, fx_dec_n19_6 b, fx_dec_n19_6 t)
+{
+    fx_dec_n19_6 diff = fx_dec_n19_6_sub(b, a);
+    fx_dec_n19_6 prod = fx_dec_n19_6_mul(diff, t);
+    return fx_dec_n19_6_add(a, prod);
+}
+
 #endif /* FX_HAS_INT128 */

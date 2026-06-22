@@ -3,9 +3,10 @@
  * @brief fx::bit_ops 位操作函数单元测试
  */
 
+#include <cstdint>
+
 #include "fx/common/bit_ops.h"
 #include "testfx.h"
-#include <cstdint>
 
 /* ============================================================================
  *  fx_clz32 — 32 位前导零计数

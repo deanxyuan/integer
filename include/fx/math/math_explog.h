@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include "fx/q/q16.h"
-
 #include <stdint.h>
+
+#include "fx/q/q16.h"
 
 #if defined(FX_COMPILER_MSVC)
 #include <intrin.h>

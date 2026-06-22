@@ -13,12 +13,12 @@
 
 #pragma once
 
+#include <stddef.h>
+
 #include "fx/q/q16.h"
 #include "fx/math/math_sqrt.h"
 #include "fx/math/math_trig.h"
 #include "fx/detail/simd.h"
-
-#include <stddef.h>
 
 /* ============================================================================
  *  批量加法
@@ -227,3 +227,6 @@ static inline void fx_q16_cos_array(const fx_q16* in, fx_q16* out, size_t count)
         out[i] = fx_q16_cos(in[i]);
     }
 }
+
+/* 十进制批量运算 */
+#include "fx/simd/simd_dec_ops.h"

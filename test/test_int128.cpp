@@ -5,10 +5,11 @@
  * 仅在平台没有原生 __int128 时编译（MSVC、旧 GCC 等）。
  */
 
-#include "fx/detail/int128.h"
-#include "testfx.h"
 #include <cstdint>
 #include <climits>
+
+#include "fx/detail/int128.h"
+#include "testfx.h"
 
 #if !defined(FX_HAS_INT128)
 

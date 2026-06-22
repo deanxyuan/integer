@@ -3,10 +3,11 @@
  * @brief std::hash<fx::fixed_point<>> 特化测试
  */
 
-#include "fx/fx.hpp"
-#include "testfx.h"
 #include <functional>
 #include <cstdint>
+
+#include "fx/fx.hpp"
+#include "testfx.h"
 
 /* ============================================================================
  *  基本哈希行为

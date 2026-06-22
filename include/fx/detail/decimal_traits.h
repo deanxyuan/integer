@@ -1,10 +1,10 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include "fx/detail/platform.h"
 #include "fx/detail/int128.h"
 #include "fx/detail/type_traits.h"
-
-#include <cstdint>
 
 namespace fx {
 

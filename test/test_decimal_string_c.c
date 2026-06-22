@@ -3,11 +3,12 @@
  * @brief String conversion tests for decimal C API (n9_2, n18_2, n18_4)
  */
 
+#include <string.h>
+
 #include "fx/decimal/n9_2.h"
 #include "fx/decimal/n18_2.h"
 #include "fx/decimal/n18_4.h"
 #include "testfx.h"
-#include <string.h>
 
 #define TEST_STR_EQ(a, b, msg) do { \
     if (strcmp((a), (b)) == 0) { g_pass++; } \

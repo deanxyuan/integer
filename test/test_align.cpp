@@ -3,10 +3,11 @@
  * @brief align.h — Power-of-2 alignment and bit manipulation unit tests
  */
 
-#include "fx/common/align.h"
-#include "testfx.h"
 #include <cstdint>
 #include <limits>
+
+#include "fx/common/align.h"
+#include "testfx.h"
 
 /* ============================================================================
  *  fx_is_pow2

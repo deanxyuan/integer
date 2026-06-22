@@ -8,12 +8,12 @@
  * (fx_int128) or for all fixed_point instantiations.
  */
 
-#include "fx/detail/type_traits.h"
-#include "fx/q/fixed_point.hpp"
-
 #include <limits>
 #include <cstdint>
 #include <type_traits>
+
+#include "fx/detail/type_traits.h"
+#include "fx/q/fixed_point.hpp"
 
 namespace std {
 

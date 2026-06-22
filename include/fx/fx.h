@@ -48,3 +48,6 @@
 #include "fx/decimal/n19_2.h"
 #include "fx/decimal/n19_4.h"
 #include "fx/decimal/n19_6.h"
+
+/* 十进制数学函数 */
+#include "fx/decimal/decimal_math.h"

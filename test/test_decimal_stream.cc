@@ -3,10 +3,11 @@
  * @brief operator<< 流输出测试（fx::decimal）
  */
 
-#include "fx/decimal/decimal.hpp"
-#include "testfx.h"
 #include <sstream>
 #include <string>
+
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 
 using namespace fx;
 

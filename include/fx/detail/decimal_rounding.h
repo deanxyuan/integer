@@ -1,9 +1,9 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include "fx/detail/platform.h"
 #include "fx/detail/int128.h"
-
-#include <cstdint>
 
 namespace fx {
 

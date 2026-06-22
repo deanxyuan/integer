@@ -5,11 +5,12 @@
  * 仅在 FX_DEBUG=1 时执行断言验证，Release 模式下 SKIP。
  */
 
+#include <cstring>
+#include <csignal>
+
 #include "fx/detail/assert.h"
 #include "fx/fx.hpp"
 #include "testfx.h"
-#include <cstring>
-#include <csignal>
 
 /* ============================================================================
  *  自定义断言处理器测试

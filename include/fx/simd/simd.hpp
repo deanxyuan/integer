@@ -8,6 +8,9 @@
 
 #pragma once
 
+#include <cstddef>
+#include <type_traits>
+
 #include "fx/q/fixed_point.hpp"
 
 /* 引入 C SIMD 运算实现 */
@@ -20,9 +23,6 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-
-#include <cstddef>
-#include <type_traits>
 
 namespace fx {
 
@@ -87,5 +87,23 @@ inline void cos_array(const q16* in, q16* out, size_t count)
 {
     fx_q16_cos_array((const fx_q16*)in, (fx_q16*)out, count);
 }
+
+/* ============================================================================
+ *  Decimal batch operations
+ *
+ *  十进制定点数批量运算通过 C API 提供（SIMD 加速）。
+ *  C++ decimal<P,S,R> 的存储类型与 C fx_dec_*_TY 不同（P<=9 时 C++ 用 int32，
+ *  C 始终用 int64），因此不提供通用 C++ 模板包装。
+ *
+ *  可用函数（fx/simd/simd_dec_ops.h）：
+ *    fx_dec_n9_2_add_array / fx_dec_n9_2_sub_array
+ *    fx_dec_n18_2_add_array / fx_dec_n18_2_sub_array
+ *    fx_dec_n18_4_add_array / fx_dec_n18_4_sub_array
+ *    fx_dec_n18_6_add_array / fx_dec_n18_6_sub_array
+ *    fx_dec_n18_8_add_array / fx_dec_n18_8_sub_array
+ *    fx_dec_n19_2_add_array / fx_dec_n19_2_sub_array  (scalar only)
+ *    fx_dec_n19_4_add_array / fx_dec_n19_4_sub_array  (scalar only)
+ *    fx_dec_n19_6_add_array / fx_dec_n19_6_sub_array  (scalar only)
+ * ============================================================================ */
 
 } // namespace fx

@@ -642,6 +642,41 @@ public:
         if (result < WiderType(min_raw())) return from_raw(min_raw());
         return from_raw((Storage)result);
     }
+
+    /** Square root. Negative input returns zero. */
+    FX_DEC_CONSTEXPR decimal sqrt() const {
+        if (raw_ <= Storage(0)) return from_raw(Storage(0));
+
+        WiderType n = (WiderType)raw_ * (WiderType)scale_factor;
+        if (n <= WiderType(0)) return from_raw(Storage(0));
+
+        /* Newton-Raphson integer sqrt */
+        WiderType s = WiderType(1);
+        {
+            WiderType tmp = n;
+            int bits = 0;
+            while (tmp > WiderType(0)) { bits++; tmp = tmp >> 1; }
+            s = WiderType(1) << ((bits + 1) / 2);
+        }
+        {
+            int i;
+            for (i = 0; i < 8; i++) {
+                if (s <= WiderType(0)) break;
+                s = (s + n / s) / WiderType(2);
+            }
+        }
+        if (s * s > n) s = s - WiderType(1);
+        if ((s + WiderType(1)) * (s + WiderType(1)) <= n) s = s + WiderType(1);
+
+        return from_raw(static_cast<Storage>(s));
+    }
+
+    /** Linear interpolation: *this + (b - *this) * t */
+    FX_DEC_CONSTEXPR decimal lerp(decimal b, decimal t) const {
+        decimal diff = b - *this;
+        decimal prod = diff * t;
+        return *this + prod;
+    }
 };
 
 } // namespace fx

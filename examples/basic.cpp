@@ -5,9 +5,10 @@
  * Demonstrates template class usage, constexpr, and ADL math functions.
  */
 
-#include "fx/fx.hpp"
 #include <iostream>
 #include <iomanip>
+
+#include "fx/fx.hpp"
 
 int main()
 {

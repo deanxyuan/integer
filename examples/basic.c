@@ -5,8 +5,9 @@
  * Demonstrates arithmetic, math functions, and type conversions.
  */
 
-#include "fx/fx.h"
 #include <stdio.h>
+
+#include "fx/fx.h"
 
 int main(void)
 {

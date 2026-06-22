@@ -6,11 +6,12 @@
  * 使用 mt19937_64 生成随机 int128，验证乘除法正确性。
  */
 
-#include "fx/detail/int128.h"
-#include "testfx.h"
 #include <cstdint>
 #include <climits>
 #include <random>
+
+#include "fx/detail/int128.h"
+#include "testfx.h"
 
 #if !defined(FX_HAS_INT128)
 

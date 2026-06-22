@@ -10,12 +10,12 @@
  *   - 性能基准：标量 vs SIMD 时间对比（粗测）
  */
 
-#include "fx/fx.h"
-#include "testfx.h"
-
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+#include "fx/fx.h"
+#include "testfx.h"
 
 /* ============================================================================
  *  测试框架（简易 assert 宏）

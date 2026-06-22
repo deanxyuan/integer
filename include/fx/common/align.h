@@ -13,10 +13,10 @@
 
 #pragma once
 
-#include "fx/common/bit_ops.h"
-
 #include <stdint.h>
 #include <type_traits>
+
+#include "fx/common/bit_ops.h"
 
 #if !defined(FX_CONSTEXPR)
 #if __cplusplus >= 201402L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201402L)

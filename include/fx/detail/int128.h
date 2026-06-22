@@ -1,9 +1,9 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include "fx/detail/platform.h"
 #include "fx/common/bit_ops.h"
-
-#include <cstdint>
 
 #if defined(FX_HAS_MSVC_MUL128)
 #include <intrin.h>
