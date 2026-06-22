@@ -3,9 +3,10 @@
  * @brief std::numeric_limits<fx::decimal<P,S,R>> specialization tests
  */
 
+#include <limits>
+
 #include "fx/decimal/decimal.hpp"
 #include "testfx.h"
-#include <limits>
 
 using namespace fx;
 

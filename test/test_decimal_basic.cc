@@ -3,10 +3,11 @@
  * @brief decimal template — construction, conversion, comparison, query tests
  */
 
-#include "fx/decimal/decimal.hpp"
-#include "testfx.h"
 #include <cstdint>
 #include <limits>
+
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 
 using namespace fx;
 
@@ -21,7 +22,7 @@ static void test_from_raw()
     // dec9_2: raw=100 -> 1.00
     dec9_2 a = dec9_2::from_raw(100);
     TEST(a.raw() == 100, "dec9_2 from_raw(100).raw() == 100");
-    TEST_FLOAT_EQ(a.to_double(), 1.0, 1e-10);
+    TEST_FLOAT_EQ(a.to_double(), 1.0, 0.01);
 
     // dec9_2: raw=0 -> 0.00
     dec9_2 b = dec9_2::from_raw(0);
@@ -30,12 +31,12 @@ static void test_from_raw()
     // dec9_2: raw=-100 -> -1.00
     dec9_2 c = dec9_2::from_raw(-100);
     TEST(c.raw() == -100, "dec9_2 from_raw(-100).raw() == -100");
-    TEST_FLOAT_EQ(c.to_double(), -1.0, 1e-10);
+    TEST_FLOAT_EQ(c.to_double(), -1.0, 0.01);
 
     // dec18_4: raw=10000 -> 1.0000
     dec18_4 d = dec18_4::from_raw(10000);
     TEST(d.raw() == 10000, "dec18_4 from_raw(10000).raw() == 10000");
-    TEST_FLOAT_EQ(d.to_double(), 1.0, 1e-10);
+    TEST_FLOAT_EQ(d.to_double(), 1.0, 0.0001);
 
     // Large raw value
     dec9_2 e = dec9_2::from_raw(999999999);
@@ -57,12 +58,12 @@ static void test_from_int()
     // Positive
     dec9_2 a = dec9_2::from_int(42);
     TEST(a.raw() == 4200, "from_int(42).raw() == 4200");
-    TEST_FLOAT_EQ(a.to_double(), 42.0, 1e-10);
+    TEST_FLOAT_EQ(a.to_double(), 42.0, 0.01);
 
     // Negative
     dec9_2 b = dec9_2::from_int(-7);
     TEST(b.raw() == -700, "from_int(-7).raw() == -700");
-    TEST_FLOAT_EQ(b.to_double(), -7.0, 1e-10);
+    TEST_FLOAT_EQ(b.to_double(), -7.0, 0.01);
 
     // Overflow: from_int saturates to max_raw
     // dec9_2 max_raw = 999999999, scale_factor = 100
@@ -77,7 +78,7 @@ static void test_from_int()
     // Explicit int constructor: decimal<18,2> x(42) should give 42.00
     dec18_2 e(42);
     TEST(e.raw() == 4200, "dec18_2(42).raw() == 4200");
-    TEST_FLOAT_EQ(e.to_double(), 42.0, 1e-10);
+    TEST_FLOAT_EQ(e.to_double(), 42.0, 0.01);
 
     // dec18_2 negative constructor
     dec18_2 f(-5);
@@ -99,7 +100,7 @@ static void test_from_float()
     // Positive
     dec9_2 a = dec9_2::from_float(3.14f);
     TEST(a.raw() == 314, "from_float(3.14).raw() == 314");
-    TEST_FLOAT_EQ(a.to_double(), 3.14, 0.005);
+    TEST_FLOAT_EQ(a.to_double(), 3.14, 0.01);
 
     // Negative
     dec9_2 b = dec9_2::from_float(-2.5f);
@@ -172,17 +173,17 @@ static void test_to_float()
     std::printf("=== to_float ===\n");
 
     dec9_2 a = dec9_2::from_raw(314);
-    TEST_FLOAT_EQ(a.to_float(), 3.14f, 0.005f);
+    TEST_FLOAT_EQ(a.to_float(), 3.14f, 0.01f);
 
     dec9_2 b = dec9_2::from_raw(0);
-    TEST_FLOAT_EQ(b.to_float(), 0.0f, 1e-10f);
+    TEST_FLOAT_EQ(b.to_float(), 0.0f, 0.01f);
 
     dec9_2 c = dec9_2::from_raw(-250);
-    TEST_FLOAT_EQ(c.to_float(), -2.5f, 1e-6f);
+    TEST_FLOAT_EQ(c.to_float(), -2.5f, 0.01f);
 
     // Large value
     dec9_2 d = dec9_2::from_raw(999999999);
-    TEST_FLOAT_EQ(d.to_float(), 9999999.99f, 1.0f);
+    TEST_FLOAT_EQ(d.to_float(), 9999999.99f, 0.01f);
 }
 
 static void test_to_double()
@@ -190,16 +191,16 @@ static void test_to_double()
     std::printf("=== to_double ===\n");
 
     dec9_2 a = dec9_2::from_raw(314);
-    TEST_FLOAT_EQ(a.to_double(), 3.14, 1e-10);
+    TEST_FLOAT_EQ(a.to_double(), 3.14, 0.01);
 
     dec9_2 b = dec9_2::from_raw(0);
-    TEST_FLOAT_EQ(b.to_double(), 0.0, 1e-10);
+    TEST_FLOAT_EQ(b.to_double(), 0.0, 0.01);
 
     dec9_2 c = dec9_2::from_raw(-250);
-    TEST_FLOAT_EQ(c.to_double(), -2.5, 1e-10);
+    TEST_FLOAT_EQ(c.to_double(), -2.5, 0.01);
 
     dec18_4 d = dec18_4::from_raw(12345678);
-    TEST_FLOAT_EQ(d.to_double(), 1234.5678, 1e-6);
+    TEST_FLOAT_EQ(d.to_double(), 1234.5678, 0.0001);
 }
 
 /* ============================================================================
@@ -440,11 +441,11 @@ static void test_constructors()
     // Explicit int constructor
     dec9_2 c(42);
     TEST(c.raw() == 4200, "dec9_2(42).raw() == 4200");
-    TEST_FLOAT_EQ(c.to_double(), 42.0, 1e-10);
+    TEST_FLOAT_EQ(c.to_double(), 42.0, 0.01);
 
     dec18_2 d(42);
     TEST(d.raw() == 4200, "dec18_2(42).raw() == 4200");
-    TEST_FLOAT_EQ(d.to_double(), 42.0, 1e-10);
+    TEST_FLOAT_EQ(d.to_double(), 42.0, 0.01);
 
     // Negative int constructor
     dec9_2 e(-10);

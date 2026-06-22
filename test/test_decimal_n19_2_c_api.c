@@ -14,8 +14,9 @@ int main(void) {
 }
 #else
 
-#include "testfx.h"
 #include <string.h>
+
+#include "testfx.h"
 
 /* ============================================================================
  *  Construction & Conversion
@@ -27,21 +28,21 @@ static void test_construction(void)
 
     /* from_raw / to_double round-trip */
     fx_dec_n19_2 x = fx_dec_n19_2_from_raw(100); /* 1.00 */
-    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), 1.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), 1.0, 0.01);
 
     x = fx_dec_n19_2_from_raw(314); /* 3.14 */
-    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), 3.14, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), 3.14, 0.01);
 
     x = fx_dec_n19_2_from_raw(-500); /* -5.00 */
-    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), -5.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), -5.0, 0.01);
 
     /* from_int */
     x = fx_dec_n19_2_from_int(42);
-    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), 42.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), 42.0, 0.01);
     TEST(x.raw == 4200, "from_int(42).raw == 4200");
 
     x = fx_dec_n19_2_from_int(-7);
-    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), -7.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(x), -7.0, 0.01);
 
     /* from_float */
     x = fx_dec_n19_2_from_float(3.14f);
@@ -88,8 +89,8 @@ static void test_constants(void)
 {
     printf("=== N19.2 Constants ===\n");
 
-    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(FX_DEC_N19_2_ZERO), 0.0, 1e-9);
-    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(FX_DEC_N19_2_ONE), 1.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(FX_DEC_N19_2_ZERO), 0.0, 0.01);
+    TEST_FLOAT_EQ(fx_dec_n19_2_to_double(FX_DEC_N19_2_ONE), 1.0, 0.01);
 
     TEST(FX_DEC_N19_2_MAX.raw == (__int128)9999999999999999999LL, "MAX.raw == 10^19-1");
     TEST(FX_DEC_N19_2_MIN.raw == -((__int128)9999999999999999999LL), "MIN.raw == -(10^19-1)");

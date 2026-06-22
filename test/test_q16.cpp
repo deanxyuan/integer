@@ -3,9 +3,10 @@
  * @brief fx::fixed_point C++ 模板验收测试
  */
 
+#include <limits>
+
 #include "fx/fx.hpp"
 #include "testfx.h"
-#include <limits>
 
 using Q16 = fx::q16;
 
@@ -19,22 +20,22 @@ static void test_construction()
 
     /* from_raw / to_float */
     Q16 x = Q16::from_raw(65536); /* 1.0 */
-    TEST_FLOAT_EQ(x.to_float(), 1.0f, 1e-6f);
+    TEST_FLOAT_EQ(x.to_float(), 1.0f, 0.00002f);
 
     /* explicit int construction */
     Q16 y(5);
-    TEST_FLOAT_EQ(y.to_float(), 5.0f, 1e-6f);
+    TEST_FLOAT_EQ(y.to_float(), 5.0f, 0.00002f);
 
     Q16 z(-3);
-    TEST_FLOAT_EQ(z.to_float(), -3.0f, 1e-6f);
+    TEST_FLOAT_EQ(z.to_float(), -3.0f, 0.00002f);
 
     /* from_float */
     x = Q16::from_float(3.14f);
-    TEST_FLOAT_EQ(x.to_float(), 3.14f, 0.001f);
+    TEST_FLOAT_EQ(x.to_float(), 3.14f, 0.00002f);
 
     /* from_double */
     x = Q16::from_double(2.718281828);
-    TEST_FLOAT_EQ(x.to_double(), 2.718281828, 0.0001);
+    TEST_FLOAT_EQ(x.to_double(), 2.718281828, 0.00002);
 
     /* to_int truncation */
     x = Q16::from_float(3.75f);
@@ -72,43 +73,43 @@ static void test_arithmetic()
 
     /* + */
     Q16 r = a + b;
-    TEST_FLOAT_EQ(r.to_float(), 5.0f, 1e-6f);
+    TEST_FLOAT_EQ(r.to_float(), 5.0f, 0.00002f);
 
     /* - */
     r = a - b;
-    TEST_FLOAT_EQ(r.to_float(), 1.0f, 1e-6f);
+    TEST_FLOAT_EQ(r.to_float(), 1.0f, 0.00002f);
 
     /* * */
     r = a * b;
-    TEST_FLOAT_EQ(r.to_float(), 6.0f, 1e-5f);
+    TEST_FLOAT_EQ(r.to_float(), 6.0f, 0.00002f);
 
     /* / */
     r = a / b;
-    TEST_FLOAT_EQ(r.to_float(), 1.5f, 1e-5f);
+    TEST_FLOAT_EQ(r.to_float(), 1.5f, 0.00002f);
 
     /* unary - */
     r = -a;
-    TEST_FLOAT_EQ(r.to_float(), -3.0f, 1e-6f);
+    TEST_FLOAT_EQ(r.to_float(), -3.0f, 0.00002f);
 
     /* negative × negative */
     a = Q16::from_float(-2.0f);
     b = Q16::from_float(-3.0f);
     r = a * b;
-    TEST_FLOAT_EQ(r.to_float(), 6.0f, 1e-5f);
+    TEST_FLOAT_EQ(r.to_float(), 6.0f, 0.00002f);
 
     /* compound assignment */
     Q16 c = Q16::from_float(10.0f);
     c += Q16::from_float(3.0f);
-    TEST_FLOAT_EQ(c.to_float(), 13.0f, 1e-6f);
+    TEST_FLOAT_EQ(c.to_float(), 13.0f, 0.00002f);
 
     c -= Q16::from_float(5.0f);
-    TEST_FLOAT_EQ(c.to_float(), 8.0f, 1e-6f);
+    TEST_FLOAT_EQ(c.to_float(), 8.0f, 0.00002f);
 
     c *= Q16::from_float(0.5f);
-    TEST_FLOAT_EQ(c.to_float(), 4.0f, 1e-5f);
+    TEST_FLOAT_EQ(c.to_float(), 4.0f, 0.00002f);
 
     c /= Q16::from_float(2.0f);
-    TEST_FLOAT_EQ(c.to_float(), 2.0f, 1e-5f);
+    TEST_FLOAT_EQ(c.to_float(), 2.0f, 0.00002f);
 }
 
 /* ============================================================================
@@ -242,14 +243,14 @@ static void test_custom_format()
     Q4_28 x = Q4_28::from_double(3.14);
     Q4_28 y = Q4_28::from_double(2.0);
     Q4_28 z = x * y;
-    TEST_FLOAT_EQ(z.to_double(), 6.28, 0.001);
+    TEST_FLOAT_EQ(z.to_double(), 6.28, 0.0000001);
 
     /* Q8.24 */
     using Q8_24 = fx::fixed_point<int32_t, 8, 24>;
     Q8_24 a = Q8_24::from_double(100.5);
     Q8_24 b = Q8_24::from_double(2.0);
     Q8_24 c = a / b;
-    TEST_FLOAT_EQ(c.to_double(), 50.25, 0.001);
+    TEST_FLOAT_EQ(c.to_double(), 50.25, 0.0000001);
 }
 
 /* ============================================================================

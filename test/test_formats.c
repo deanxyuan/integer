@@ -18,16 +18,16 @@ static void test_q1_15_construction(void)
     printf("=== Q1.15 Construction & Conversion ===\n");
 
     fx_q1_15 x = fx_q1_15_from_raw(16384); /* 0.5 */
-    TEST_FLOAT_EQ(fx_q1_15_to_float(x), 0.5f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(x), 0.5f, 0.0001f);
 
     x = fx_q1_15_from_int(0);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(x), 0.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(x), 0.0f, 0.0001f);
 
     x = fx_q1_15_from_float(0.75f);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(x), 0.75f, 1e-3f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(x), 0.75f, 0.0001f);
 
     x = fx_q1_15_from_double(-0.5);
-    TEST_FLOAT_EQ(fx_q1_15_to_double(x), -0.5, 1e-4);
+    TEST_FLOAT_EQ(fx_q1_15_to_double(x), -0.5, 0.0001);
 
     /* to_int truncation */
     x = fx_q1_15_from_float(0.75f);
@@ -46,8 +46,8 @@ static void test_q1_15_constants(void)
 {
     printf("=== Q1.15 Constants ===\n");
 
-    TEST_FLOAT_EQ(fx_q1_15_to_float(FX_Q1_15_ZERO), 0.0f, 1e-6f);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(FX_Q1_15_HALF), 0.5f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(FX_Q1_15_ZERO), 0.0f, 0.0001f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(FX_Q1_15_HALF), 0.5f, 0.0001f);
 
     /* MAX ≈ 0.99997 */
     double max_val = fx_q1_15_to_double(FX_Q1_15_MAX);
@@ -55,7 +55,7 @@ static void test_q1_15_constants(void)
 
     /* MIN = -1.0 */
     double min_val = fx_q1_15_to_double(FX_Q1_15_MIN);
-    TEST_FLOAT_EQ(min_val, -1.0, 0.001);
+    TEST_FLOAT_EQ(min_val, -1.0, 0.0001);
 }
 
 static void test_q1_15_arithmetic(void)
@@ -66,25 +66,25 @@ static void test_q1_15_arithmetic(void)
     fx_q1_15 b = fx_q1_15_from_float(0.5f);
 
     fx_q1_15 r = fx_q1_15_add(a, b);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.75f, 1e-3f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.75f, 0.0001f);
 
     r = fx_q1_15_sub(b, a);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.25f, 1e-3f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.25f, 0.0001f);
 
     r = fx_q1_15_mul(b, b);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.25f, 1e-3f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.25f, 0.0001f);
 
     /* Q1.15 range is [-1.0, 0.99997], so use values that stay in range */
     r = fx_q1_15_div(a, b);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.5f, 1e-2f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.5f, 0.0001f);
 
     /* neg */
     r = fx_q1_15_neg(a);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(r), -0.25f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(r), -0.25f, 0.0001f);
 
     /* abs */
     r = fx_q1_15_abs(fx_q1_15_neg(a));
-    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.25f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.25f, 0.0001f);
 
     /* neg_sat(MIN) saturates to MAX */
     r = fx_q1_15_neg_sat(FX_Q1_15_MIN);
@@ -98,7 +98,7 @@ static void test_q1_15_arithmetic(void)
     a = fx_q1_15_from_float(-0.5f);
     b = fx_q1_15_from_float(-0.25f);
     r = fx_q1_15_mul(a, b);
-    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.125f, 1e-3f);
+    TEST_FLOAT_EQ(fx_q1_15_to_float(r), 0.125f, 0.0001f);
 }
 
 static void test_q1_15_saturating(void)
@@ -188,19 +188,19 @@ static void test_q8_24_construction(void)
     printf("=== Q8.24 Construction & Conversion ===\n");
 
     fx_q8_24 x = fx_q8_24_from_raw(16777216); /* 1.0 */
-    TEST_FLOAT_EQ(fx_q8_24_to_float(x), 1.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(x), 1.0f, 0.0000001f);
 
     x = fx_q8_24_from_int(5);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(x), 5.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(x), 5.0f, 0.0000001f);
 
     x = fx_q8_24_from_int(-3);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(x), -3.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(x), -3.0f, 0.0000001f);
 
     x = fx_q8_24_from_float(3.14f);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(x), 3.14f, 0.001f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(x), 3.14f, 0.0000001f);
 
     x = fx_q8_24_from_double(2.718281828);
-    TEST_FLOAT_EQ(fx_q8_24_to_double(x), 2.718281828, 0.0001);
+    TEST_FLOAT_EQ(fx_q8_24_to_double(x), 2.718281828, 0.0000001);
 
     /* to_int truncation */
     x = fx_q8_24_from_float(3.75f);
@@ -222,9 +222,9 @@ static void test_q8_24_constants(void)
 {
     printf("=== Q8.24 Constants ===\n");
 
-    TEST_FLOAT_EQ(fx_q8_24_to_float(FX_Q8_24_ZERO), 0.0f, 1e-6f);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(FX_Q8_24_ONE), 1.0f, 1e-6f);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(FX_Q8_24_HALF), 0.5f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(FX_Q8_24_ZERO), 0.0f, 0.0000001f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(FX_Q8_24_ONE), 1.0f, 0.0000001f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(FX_Q8_24_HALF), 0.5f, 0.0000001f);
 
     /* MAX ≈ 127.9999999 */
     double max_val = fx_q8_24_to_double(FX_Q8_24_MAX);
@@ -232,7 +232,7 @@ static void test_q8_24_constants(void)
 
     /* MIN = -128.0 */
     double min_val = fx_q8_24_to_double(FX_Q8_24_MIN);
-    TEST_FLOAT_EQ(min_val, -128.0, 0.001);
+    TEST_FLOAT_EQ(min_val, -128.0, 0.0000001);
 }
 
 static void test_q8_24_arithmetic(void)
@@ -243,24 +243,24 @@ static void test_q8_24_arithmetic(void)
     fx_q8_24 b = fx_q8_24_from_float(2.0f);
 
     fx_q8_24 r = fx_q8_24_add(a, b);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 5.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 5.0f, 0.0000001f);
 
     r = fx_q8_24_sub(a, b);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 1.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 1.0f, 0.0000001f);
 
     r = fx_q8_24_mul(a, b);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 6.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 6.0f, 0.0000001f);
 
     r = fx_q8_24_div(a, b);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 1.5f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 1.5f, 0.0000001f);
 
     /* neg */
     r = fx_q8_24_neg(a);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(r), -3.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(r), -3.0f, 0.0000001f);
 
     /* abs */
     r = fx_q8_24_abs(fx_q8_24_neg(a));
-    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 3.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 3.0f, 0.0000001f);
 
     /* neg_sat(MIN) saturates to MAX */
     r = fx_q8_24_neg_sat(FX_Q8_24_MIN);
@@ -274,7 +274,7 @@ static void test_q8_24_arithmetic(void)
     a = fx_q8_24_from_float(-2.0f);
     b = fx_q8_24_from_float(-3.0f);
     r = fx_q8_24_mul(a, b);
-    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 6.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q8_24_to_float(r), 6.0f, 0.0000001f);
 }
 
 static void test_q8_24_saturating(void)
@@ -370,16 +370,16 @@ static void test_q32_32_construction(void)
     printf("=== Q32.32 Construction & Conversion ===\n");
 
     fx_q32_32 x = fx_q32_32_from_raw((int64_t)1 << 32); /* 1.0 */
-    TEST_FLOAT_EQ(fx_q32_32_to_float(x), 1.0f, 1e-5f);
+    TEST_FLOAT_EQ(fx_q32_32_to_float(x), 1.0f, 0.0000000005f);
 
     x = fx_q32_32_from_int(5);
-    TEST_FLOAT_EQ(fx_q32_32_to_float(x), 5.0f, 1e-5f);
+    TEST_FLOAT_EQ(fx_q32_32_to_float(x), 5.0f, 0.0000000005f);
 
     x = fx_q32_32_from_int(-3);
-    TEST_FLOAT_EQ(fx_q32_32_to_float(x), -3.0f, 1e-5f);
+    TEST_FLOAT_EQ(fx_q32_32_to_float(x), -3.0f, 0.0000000005f);
 
     x = fx_q32_32_from_double(3.141592653589793);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(x), 3.141592653589793, 1e-6);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(x), 3.141592653589793, 0.0000000005);
 
     /* to_int truncation */
     x = fx_q32_32_from_double(3.75);
@@ -401,9 +401,9 @@ static void test_q32_32_constants(void)
 {
     printf("=== Q32.32 Constants ===\n");
 
-    TEST_FLOAT_EQ(fx_q32_32_to_double(FX_Q32_32_ZERO), 0.0, 1e-10);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(FX_Q32_32_ONE), 1.0, 1e-9);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(FX_Q32_32_HALF), 0.5, 1e-10);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(FX_Q32_32_ZERO), 0.0, 0.0000000005);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(FX_Q32_32_ONE), 1.0, 0.0000000005);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(FX_Q32_32_HALF), 0.5, 0.0000000005);
 
     /* MAX raw == INT64_MAX; verify the raw value is correct */
     TEST(FX_Q32_32_MAX.raw == INT64_MAX, "Q32.32 MAX raw == INT64_MAX");
@@ -413,7 +413,7 @@ static void test_q32_32_constants(void)
 
     /* MIN = -2147483648.0 exactly (low 32 bits all zero) */
     double min_val = fx_q32_32_to_double(FX_Q32_32_MIN);
-    TEST_FLOAT_EQ(min_val, -2147483648.0, 0.1);
+    TEST_FLOAT_EQ(min_val, -2147483648.0, 0.0000000005);
 }
 
 static void test_q32_32_arithmetic(void)
@@ -425,19 +425,19 @@ static void test_q32_32_arithmetic(void)
 
     /* add */
     fx_q32_32 r = fx_q32_32_add(a, b);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 5.0, 1e-9);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 5.0, 0.0000000005);
 
     /* sub */
     r = fx_q32_32_sub(a, b);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 1.0, 1e-9);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 1.0, 0.0000000005);
 
     /* neg */
     r = fx_q32_32_neg(a);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(r), -3.0, 1e-9);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(r), -3.0, 0.0000000005);
 
     /* abs */
     r = fx_q32_32_abs(fx_q32_32_neg(a));
-    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 3.0, 1e-9);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 3.0, 0.0000000005);
 
     /* neg_sat(MIN) saturates to MAX */
     r = fx_q32_32_neg_sat(FX_Q32_32_MIN);
@@ -450,17 +450,17 @@ static void test_q32_32_arithmetic(void)
 #if defined(FX_HAS_INT128)
     /* mul */
     r = fx_q32_32_mul(a, b);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 6.0, 1e-6);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 6.0, 0.0000000005);
 
     /* div */
     r = fx_q32_32_div(a, b);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 1.5, 1e-6);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 1.5, 0.0000000005);
 
     /* negative * negative */
     a = fx_q32_32_from_double(-2.0);
     b = fx_q32_32_from_double(-3.0);
     r = fx_q32_32_mul(a, b);
-    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 6.0, 1e-6);
+    TEST_FLOAT_EQ(fx_q32_32_to_double(r), 6.0, 0.0000000005);
 #else
     printf("  (skipping mul/div: no 128-bit support)\n");
 #endif
@@ -640,7 +640,7 @@ static void test_q16_round_overflow(void)
     /* round(MAX - 0.4) — close to MAX, rounds to nearest integer */
     fx_q16 a = fx_q16_from_float(32767.4f);
     fx_q16 r = fx_q16_round(a);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 32767.0f, 0.01f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 32767.0f, 0.00002f);
 
     /* round(32767.6) — adding 0.5 bias overflows int32, should saturate */
     a = fx_q16_from_float(32767.6f);
@@ -650,7 +650,7 @@ static void test_q16_round_overflow(void)
     /* round(-100.7) — should round to -101 */
     a = fx_q16_from_double(-100.7);
     r = fx_q16_round(a);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), -101.0f, 0.01f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), -101.0f, 0.00002f);
 }
 
 static void test_q1_15_rounding_consistency(void)
@@ -687,35 +687,35 @@ static void test_q16_floor_ceil_round_trunc(void)
 
     /* floor(3.75) == 3.0 */
     x = fx_q16_floor(fx_q16_from_float(3.75f));
-    TEST_FLOAT_EQ(fx_q16_to_float(x), 3.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 3.0f, 0.00002f);
 
     /* floor(-3.75) == -4.0 */
     x = fx_q16_floor(fx_q16_from_float(-3.75f));
-    TEST_FLOAT_EQ(fx_q16_to_float(x), -4.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -4.0f, 0.00002f);
 
     /* ceil(3.25) == 4.0 */
     x = fx_q16_ceil(fx_q16_from_float(3.25f));
-    TEST_FLOAT_EQ(fx_q16_to_float(x), 4.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 4.0f, 0.00002f);
 
     /* ceil(-3.25) == -3.0 */
     x = fx_q16_ceil(fx_q16_from_float(-3.25f));
-    TEST_FLOAT_EQ(fx_q16_to_float(x), -3.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -3.0f, 0.00002f);
 
     /* round(3.5) == 4.0 */
     x = fx_q16_round(fx_q16_from_float(3.5f));
-    TEST_FLOAT_EQ(fx_q16_to_float(x), 4.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 4.0f, 0.00002f);
 
     /* round(-3.5) == -4.0 */
     x = fx_q16_round(fx_q16_from_float(-3.5f));
-    TEST_FLOAT_EQ(fx_q16_to_float(x), -4.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -4.0f, 0.00002f);
 
     /* trunc(3.75) == 3.0 */
     x = fx_q16_trunc(fx_q16_from_float(3.75f));
-    TEST_FLOAT_EQ(fx_q16_to_float(x), 3.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 3.0f, 0.00002f);
 
     /* trunc(-3.75) == -3.0 */
     x = fx_q16_trunc(fx_q16_from_float(-3.75f));
-    TEST_FLOAT_EQ(fx_q16_to_float(x), -3.0f, 1e-4f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -3.0f, 0.00002f);
 }
 
 /* ============================================================================

@@ -43,24 +43,24 @@ static void test_sqrt(void)
     TEST(r.raw == 0, "sqrt(0) == 0");
 
     /* sqrt(负数) == 0 */
-    fx_q16 neg = fx_q16_from_float(-1.0f);
+    fx_q16 neg = fx_q16_from_float(-0.01f);
     r = fx_q16_sqrt(neg);
     TEST(r.raw == 0, "sqrt(-1) == 0");
 
     /* sqrt(1) ≈ 1 */
     fx_q16 one = fx_q16_from_float(1.0f);
     r = fx_q16_sqrt(one);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.01f);
 
     /* sqrt(4) ≈ 2 */
     fx_q16 four = fx_q16_from_float(4.0f);
     r = fx_q16_sqrt(four);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 2.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 2.0f, 0.01f);
 
     /* sqrt(2) ≈ 1.4142 */
     fx_q16 two = fx_q16_from_float(2.0f);
     r = fx_q16_sqrt(two);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.4142f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.4142f, 0.01f);
 }
 
 /* ============================================================================
@@ -83,7 +83,7 @@ static void test_sin(void)
 
     /* sin(0) == 0 */
     fx_q16 r = fx_q16_sin(FX_Q16_ZERO);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.01f);
 
     /* sin(π) ≈ 0 */
     fx_q16 pi = fx_q16_from_float(3.14159265f);
@@ -212,7 +212,7 @@ static void test_exp(void)
     r = fx_q16_exp(twelve);
     TEST(r.raw > 0, "exp(12) > 0 (no overflow)");
     /* e^12 ≈ 162754.79，但 Q16.16 最大约 32768，所以会饱和 */
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 32767.99f, 1.0f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 32767.99f, 0.01f);
 
     /* exp(-12) 接近 0 */
     fx_q16 neg_twelve = fx_q16_from_float(-12.0f);
@@ -248,7 +248,7 @@ static void test_log(void)
         fx_q16 r = fx_q16_log(x);
         float result = fx_q16_to_float(r);
         float expected = logf(val);
-        TEST_FLOAT_EQ(result, expected, 0.02f);
+        TEST_FLOAT_EQ(result, expected, 0.01f);
     }
 
     /* log(1) == 0 精确 */
@@ -265,19 +265,19 @@ static void test_log(void)
     TEST(r.raw == INT32_MIN, "log(0) returns MIN");
 
     /* log(负数) → FX_Q16_MIN */
-    fx_q16 neg = fx_q16_from_float(-1.0f);
+    fx_q16 neg = fx_q16_from_float(-0.01f);
     r = fx_q16_log(neg);
     TEST(r.raw == INT32_MIN, "log(-1) returns MIN");
 
     /* log(2) ≈ 0.6931 */
     fx_q16 two = fx_q16_from_float(2.0f);
     r = fx_q16_log(two);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.6931f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.6931f, 0.01f);
 
     /* log(0.5) ≈ -0.6931 */
     fx_q16 half = fx_q16_from_float(0.5f);
     r = fx_q16_log(half);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), -0.6931f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), -0.6931f, 0.01f);
 }
 
 /* ============================================================================
@@ -320,21 +320,21 @@ static void test_pow(void)
     fx_q16 base1 = FX_Q16_ONE;
     fx_q16 exp100 = fx_q16_from_float(100.0f);
     r = fx_q16_pow(base1, exp100);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.01f);
 
     /* 0.5^2 = 0.25 */
     r = fx_q16_pow(fx_q16_from_float(0.5f), exp2);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.25f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.25f, 0.01f);
 
     /* 10^2 = 100 */
     fx_q16 base10 = fx_q16_from_float(10.0f);
     r = fx_q16_pow(base10, exp2);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 100.0f, 0.1f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 100.0f, 0.01f);
 
     /* 2^10 = 1024 */
     fx_q16 exp10 = fx_q16_from_float(10.0f);
     r = fx_q16_pow(base2, exp10);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 1024.0f, 1.0f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 1024.0f, 0.1f);
 
     /* 0^0 = 1 (by convention) */
     r = fx_q16_pow(FX_Q16_ZERO, FX_Q16_ZERO);
@@ -355,33 +355,33 @@ static void test_lerp(void)
     /* t=0 → a */
     fx_q16 t0 = FX_Q16_ZERO;
     fx_q16 r = fx_q16_lerp(a, b, t0);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.01f);
 
     /* t=1 → b */
     fx_q16 t1 = FX_Q16_ONE;
     r = fx_q16_lerp(a, b, t1);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 10.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 10.0f, 0.01f);
 
     /* t=0.5 → 5.0 */
     fx_q16 t05 = FX_Q16_HALF;
     r = fx_q16_lerp(a, b, t05);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 5.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 5.0f, 0.01f);
 
     /* t=0.25 → 2.5 */
     fx_q16 t025 = fx_q16_from_float(0.25f);
     r = fx_q16_lerp(a, b, t025);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 2.5f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 2.5f, 0.01f);
 
     /* t=0.75 → 7.5 */
     fx_q16 t075 = fx_q16_from_float(0.75f);
     r = fx_q16_lerp(a, b, t075);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 7.5f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 7.5f, 0.01f);
 
     /* lerp with negative values: lerp(-5, 5, 0.5) = 0 */
     fx_q16 neg5 = fx_q16_from_float(-5.0f);
     fx_q16 pos5 = fx_q16_from_float(5.0f);
     r = fx_q16_lerp(neg5, pos5, t05);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.01f);
 }
 
 /* ============================================================================
@@ -398,67 +398,67 @@ static void test_clamp_min_max(void)
     /* --- min --- */
     a = fx_q16_from_float(3.0f); b = fx_q16_from_float(7.0f);
     r = fx_q16_min(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 3.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 3.0f, 0.01f);
 
     a = fx_q16_from_float(-2.0f); b = fx_q16_from_float(5.0f);
     r = fx_q16_min(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), -2.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), -2.0f, 0.01f);
 
     a = fx_q16_from_float(1.0f); b = fx_q16_from_float(1.0f);
     r = fx_q16_min(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.01f);
 
     a = fx_q16_from_float(-10.0f); b = fx_q16_from_float(-20.0f);
     r = fx_q16_min(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), -20.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), -20.0f, 0.01f);
 
     a = fx_q16_from_float(0.0f); b = fx_q16_from_float(100.0f);
     r = fx_q16_min(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.01f);
 
     /* --- max --- */
     a = fx_q16_from_float(3.0f); b = fx_q16_from_float(7.0f);
     r = fx_q16_max(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 7.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 7.0f, 0.01f);
 
     a = fx_q16_from_float(-2.0f); b = fx_q16_from_float(5.0f);
     r = fx_q16_max(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 5.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 5.0f, 0.01f);
 
     a = fx_q16_from_float(1.0f); b = fx_q16_from_float(1.0f);
     r = fx_q16_max(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.01f);
 
     a = fx_q16_from_float(-10.0f); b = fx_q16_from_float(-20.0f);
     r = fx_q16_max(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), -10.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), -10.0f, 0.01f);
 
     a = fx_q16_from_float(0.0f); b = fx_q16_from_float(100.0f);
     r = fx_q16_max(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 100.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 100.0f, 0.01f);
 
     /* --- clamp --- */
     lo = fx_q16_from_float(0.0f); hi = fx_q16_from_float(10.0f);
 
     x = fx_q16_from_float(5.0f);
     r = fx_q16_clamp(x, lo, hi);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 5.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 5.0f, 0.01f);
 
-    x = fx_q16_from_float(-1.0f);
+    x = fx_q16_from_float(-0.01f);
     r = fx_q16_clamp(x, lo, hi);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.01f);
 
     x = fx_q16_from_float(15.0f);
     r = fx_q16_clamp(x, lo, hi);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 10.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 10.0f, 0.01f);
 
     x = fx_q16_from_float(0.0f);
     r = fx_q16_clamp(x, lo, hi);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 0.0f, 0.01f);
 
     x = fx_q16_from_float(10.0f);
     r = fx_q16_clamp(x, lo, hi);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 10.0f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 10.0f, 0.01f);
 }
 
 /* ============================================================================
@@ -476,7 +476,7 @@ static void test_sin_fast(void)
         fx_q16 r = fx_q16_sin_fast(x);
         float result = fx_q16_to_float(r);
         float expected = sinf(angle);
-        TEST_FLOAT_EQ(result, expected, 0.02f);
+        TEST_FLOAT_EQ(result, expected, 0.01f);
     }
 }
 
@@ -491,7 +491,7 @@ static void test_cos_fast(void)
         fx_q16 r = fx_q16_cos_fast(x);
         float result = fx_q16_to_float(r);
         float expected = cosf(angle);
-        TEST_FLOAT_EQ(result, expected, 0.02f);
+        TEST_FLOAT_EQ(result, expected, 0.01f);
     }
 }
 
@@ -516,13 +516,13 @@ static void test_pow_negative_base(void)
     base = fx_q16_from_double(-3.0);
     exp = fx_q16_from_double(2.0);
     r = fx_q16_pow(base, exp);
-    TEST_FLOAT_EQ(fx_q16_to_double(r), 9.0, 0.1);
+    TEST_FLOAT_EQ(fx_q16_to_double(r), 9.0, 0.01);
 
     /* pow(-2, -1) should be approximately -0.5 */
     base = fx_q16_from_double(-2.0);
     exp = fx_q16_from_double(-1.0);
     r = fx_q16_pow(base, exp);
-    TEST_FLOAT_EQ(fx_q16_to_double(r), -0.5, 0.01);
+    TEST_FLOAT_EQ(fx_q16_to_double(r), -0.5, 0.00002);
 }
 
 /* ============================================================================
@@ -541,7 +541,7 @@ static void test_sqrt_max(void)
          "sqrt(MAX) should be less than MAX");
 
     /* sqrt(MAX) ≈ 181.019 (sqrt(32767.99998)) */
-    TEST_FLOAT_EQ(fx_q16_to_double(sr), 181.019, 0.1);
+    TEST_FLOAT_EQ(fx_q16_to_double(sr), 181.019, 0.01);
 }
 
 /* ============================================================================

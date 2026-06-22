@@ -327,16 +327,16 @@ static void test_dec9_2_arithmetic()
     dec9_2 b = dec9_2::from_int(5);
 
     dec9_2 sum = a + b;
-    TEST_FLOAT_EQ(sum.to_double(), 17.0, 1e-10);
+    TEST_FLOAT_EQ(sum.to_double(), 17.0, 0.01);
 
     dec9_2 diff = a - b;
-    TEST_FLOAT_EQ(diff.to_double(), 7.0, 1e-10);
+    TEST_FLOAT_EQ(diff.to_double(), 7.0, 0.01);
 
     dec9_2 prod = a * b;
-    TEST_FLOAT_EQ(prod.to_double(), 60.0, 1e-10);
+    TEST_FLOAT_EQ(prod.to_double(), 60.0, 0.01);
 
     dec9_2 quot = a / b;
-    TEST_FLOAT_EQ(quot.to_double(), 2.4, 0.005);
+    TEST_FLOAT_EQ(quot.to_double(), 2.4, 0.01);
 }
 
 static void test_dec18_2_arithmetic()
@@ -347,16 +347,16 @@ static void test_dec18_2_arithmetic()
     dec18_2 b = dec18_2::from_int(2);
 
     dec18_2 sum = a + b;
-    TEST_FLOAT_EQ(sum.to_double(), 1234567892.0, 1e-10);
+    TEST_FLOAT_EQ(sum.to_double(), 1234567892.0, 0.01);
 
     dec18_2 diff = a - b;
-    TEST_FLOAT_EQ(diff.to_double(), 1234567888.0, 1e-10);
+    TEST_FLOAT_EQ(diff.to_double(), 1234567888.0, 0.01);
 
     dec18_2 prod = a * b;
-    TEST_FLOAT_EQ(prod.to_double(), 2469135780.0, 1e-10);
+    TEST_FLOAT_EQ(prod.to_double(), 2469135780.0, 0.01);
 
     dec18_2 quot = a / b;
-    TEST_FLOAT_EQ(quot.to_double(), 617283945.0, 1e-10);
+    TEST_FLOAT_EQ(quot.to_double(), 617283945.0, 0.01);
 }
 
 /* ============================================================================

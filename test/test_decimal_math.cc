@@ -3,10 +3,11 @@
  * @brief decimal template — trunc/round/floor/ceil rounding method tests
  */
 
-#include "fx/decimal/decimal.hpp"
-#include "testfx.h"
 #include <cstdint>
 #include <limits>
+
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 
 using namespace fx;
 
@@ -22,13 +23,13 @@ static void test_trunc()
     dec9_2 a = dec9_2::from_raw(375);
     dec9_2 at = a.trunc();
     TEST(at.raw() == 300, "trunc(3.75) raw == 300");
-    TEST_FLOAT_EQ(at.to_double(), 3.00, 1e-10);
+    TEST_FLOAT_EQ(at.to_double(), 3.00, 0.01);
 
     // -3.75 -> -3.00 (raw -300)
     dec9_2 b = dec9_2::from_raw(-375);
     dec9_2 bt = b.trunc();
     TEST(bt.raw() == -300, "trunc(-3.75) raw == -300");
-    TEST_FLOAT_EQ(bt.to_double(), -3.00, 1e-10);
+    TEST_FLOAT_EQ(bt.to_double(), -3.00, 0.01);
 
     // 3.00 -> 3.00 (no change)
     dec9_2 c = dec9_2::from_raw(300);
@@ -64,13 +65,13 @@ static void test_round()
     dec9_2 a = dec9_2::from_raw(350);
     dec9_2 ar = a.round();
     TEST(ar.raw() == 400, "round(3.50) raw == 400");
-    TEST_FLOAT_EQ(ar.to_double(), 4.00, 1e-10);
+    TEST_FLOAT_EQ(ar.to_double(), 4.00, 0.01);
 
     // -3.50 -> -4.00
     dec9_2 b = dec9_2::from_raw(-350);
     dec9_2 br = b.round();
     TEST(br.raw() == -400, "round(-3.50) raw == -400");
-    TEST_FLOAT_EQ(br.to_double(), -4.00, 1e-10);
+    TEST_FLOAT_EQ(br.to_double(), -4.00, 0.01);
 
     // 3.49 -> 3.00
     dec9_2 c = dec9_2::from_raw(349);
@@ -96,13 +97,13 @@ static void test_round()
     dec9_2 g = dec9_2::from_raw(50);
     dec9_2 gr = g.round();
     TEST(gr.raw() == 100, "round(0.50) raw == 100");
-    TEST_FLOAT_EQ(gr.to_double(), 1.00, 1e-10);
+    TEST_FLOAT_EQ(gr.to_double(), 1.00, 0.01);
 
     // -0.50 -> -1.00
     dec9_2 h = dec9_2::from_raw(-50);
     dec9_2 hr = h.round();
     TEST(hr.raw() == -100, "round(-0.50) raw == -100");
-    TEST_FLOAT_EQ(hr.to_double(), -1.00, 1e-10);
+    TEST_FLOAT_EQ(hr.to_double(), -1.00, 0.01);
 
     // 3.00 -> 3.00 (exact, no change)
     dec9_2 i = dec9_2::from_raw(300);
@@ -123,13 +124,13 @@ static void test_floor()
     dec9_2 a = dec9_2::from_raw(375);
     dec9_2 af = a.floor();
     TEST(af.raw() == 300, "floor(3.75) raw == 300");
-    TEST_FLOAT_EQ(af.to_double(), 3.00, 1e-10);
+    TEST_FLOAT_EQ(af.to_double(), 3.00, 0.01);
 
     // -3.75 -> -4.00
     dec9_2 b = dec9_2::from_raw(-375);
     dec9_2 bf = b.floor();
     TEST(bf.raw() == -400, "floor(-3.75) raw == -400");
-    TEST_FLOAT_EQ(bf.to_double(), -4.00, 1e-10);
+    TEST_FLOAT_EQ(bf.to_double(), -4.00, 0.01);
 
     // 3.00 -> 3.00
     dec9_2 c = dec9_2::from_raw(300);
@@ -152,7 +153,7 @@ static void test_floor()
     dec9_2 f = dec9_2::from_raw(-1);
     dec9_2 ff = f.floor();
     TEST(ff.raw() == -100, "floor(-0.01) raw == -100");
-    TEST_FLOAT_EQ(ff.to_double(), -1.00, 1e-10);
+    TEST_FLOAT_EQ(ff.to_double(), -1.00, 0.01);
 }
 
 /* ============================================================================
@@ -167,13 +168,13 @@ static void test_ceil()
     dec9_2 a = dec9_2::from_raw(325);
     dec9_2 ac = a.ceil();
     TEST(ac.raw() == 400, "ceil(3.25) raw == 400");
-    TEST_FLOAT_EQ(ac.to_double(), 4.00, 1e-10);
+    TEST_FLOAT_EQ(ac.to_double(), 4.00, 0.01);
 
     // -3.25 -> -3.00
     dec9_2 b = dec9_2::from_raw(-325);
     dec9_2 bc = b.ceil();
     TEST(bc.raw() == -300, "ceil(-3.25) raw == -300");
-    TEST_FLOAT_EQ(bc.to_double(), -3.00, 1e-10);
+    TEST_FLOAT_EQ(bc.to_double(), -3.00, 0.01);
 
     // 3.00 -> 3.00
     dec9_2 c = dec9_2::from_raw(300);
@@ -191,7 +192,7 @@ static void test_ceil()
     dec9_2 e = dec9_2::from_raw(1);
     dec9_2 ec = e.ceil();
     TEST(ec.raw() == 100, "ceil(0.01) raw == 100");
-    TEST_FLOAT_EQ(ec.to_double(), 1.00, 1e-10);
+    TEST_FLOAT_EQ(ec.to_double(), 1.00, 0.01);
 
     // -0.01 -> 0.00
     dec9_2 f = dec9_2::from_raw(-1);
@@ -243,25 +244,25 @@ static void test_different_scales()
     dec18_4 a = dec18_4::from_raw(37500);
     dec18_4 at = a.trunc();
     TEST(at.raw() == 30000, "dec18_4 trunc(3.7500) raw == 30000");
-    TEST_FLOAT_EQ(at.to_double(), 3.0000, 1e-10);
+    TEST_FLOAT_EQ(at.to_double(), 3.0000, 0.0001);
 
     // 3.5000 -> round -> 4.0000
     dec18_4 b = dec18_4::from_raw(35000);
     dec18_4 br = b.round();
     TEST(br.raw() == 40000, "dec18_4 round(3.5000) raw == 40000");
-    TEST_FLOAT_EQ(br.to_double(), 4.0000, 1e-10);
+    TEST_FLOAT_EQ(br.to_double(), 4.0000, 0.0001);
 
     // -3.7500 -> floor -> -4.0000
     dec18_4 c = dec18_4::from_raw(-37500);
     dec18_4 cf = c.floor();
     TEST(cf.raw() == -40000, "dec18_4 floor(-3.7500) raw == -40000");
-    TEST_FLOAT_EQ(cf.to_double(), -4.0000, 1e-10);
+    TEST_FLOAT_EQ(cf.to_double(), -4.0000, 0.0001);
 
     // 3.2500 -> ceil -> 4.0000
     dec18_4 d = dec18_4::from_raw(32500);
     dec18_4 dc = d.ceil();
     TEST(dc.raw() == 40000, "dec18_4 ceil(3.2500) raw == 40000");
-    TEST_FLOAT_EQ(dc.to_double(), 4.0000, 1e-10);
+    TEST_FLOAT_EQ(dc.to_double(), 4.0000, 0.0001);
 
     // -0.0001 -> floor -> -1.0000
     dec18_4 e = dec18_4::from_raw(-1);

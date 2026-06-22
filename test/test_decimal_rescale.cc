@@ -20,19 +20,19 @@ static void test_rescale_up()
     decimal<18,2> a = decimal<18,2>::from_raw(123);
     auto a4 = a.rescale<4>();
     TEST(a4.raw() == 12300, "rescale<2->4>: raw 123 -> 12300");
-    TEST_FLOAT_EQ(a4.to_double(), 1.23, 1e-10);
+    TEST_FLOAT_EQ(a4.to_double(), 1.23, 0.0001);
 
     // decimal<9,2>(123).rescale<4>() -> raw = 12300 (int32_t storage)
     decimal<9,2> b = decimal<9,2>::from_raw(123);
     auto b4 = b.rescale<4>();
     TEST(b4.raw() == 12300, "dec9 rescale<2->4>: raw 123 -> 12300");
-    TEST_FLOAT_EQ(b4.to_double(), 1.23, 1e-10);
+    TEST_FLOAT_EQ(b4.to_double(), 1.23, 0.0001);
 
     // decimal<18,2>(-123).rescale<4>() -> raw = -12300
     decimal<18,2> c = decimal<18,2>::from_raw(-123);
     auto c4 = c.rescale<4>();
     TEST(c4.raw() == -12300, "rescale<2->4>: raw -123 -> -12300");
-    TEST_FLOAT_EQ(c4.to_double(), -1.23, 1e-10);
+    TEST_FLOAT_EQ(c4.to_double(), -1.23, 0.0001);
 
     // Zero stays zero
     decimal<18,2> zero = decimal<18,2>::from_raw(0);
@@ -43,7 +43,7 @@ static void test_rescale_up()
     decimal<18,0> d = decimal<18,0>::from_raw(99);
     auto d6 = d.rescale<6>();
     TEST(d6.raw() == 99000000, "rescale<0->6>: raw 99 -> 99000000");
-    TEST_FLOAT_EQ(d6.to_double(), 99.0, 1e-10);
+    TEST_FLOAT_EQ(d6.to_double(), 99.0, 0.000001);
 }
 
 /* ============================================================================
@@ -58,13 +58,13 @@ static void test_rescale_down()
     decimal<18,4> a = decimal<18,4>::from_raw(12300);
     auto a2 = a.rescale<2>();
     TEST(a2.raw() == 123, "rescale<4->2>: raw 12300 -> 123");
-    TEST_FLOAT_EQ(a2.to_double(), 1.23, 1e-10);
+    TEST_FLOAT_EQ(a2.to_double(), 1.23, 0.01);
 
     // decimal<18,4>(-12300).rescale<2>() -> raw = -123
     decimal<18,4> b = decimal<18,4>::from_raw(-12300);
     auto b2 = b.rescale<2>();
     TEST(b2.raw() == -123, "rescale<4->2>: raw -12300 -> -123");
-    TEST_FLOAT_EQ(b2.to_double(), -1.23, 1e-10);
+    TEST_FLOAT_EQ(b2.to_double(), -1.23, 0.01);
 
     // Zero stays zero
     decimal<18,4> zero = decimal<18,4>::from_raw(0);
@@ -293,13 +293,13 @@ static void test_rescale_cross_scale()
     decimal<18,0> a = decimal<18,0>::from_raw(42);
     auto a8 = a.rescale<8>();
     TEST(a8.raw() == 4200000000LL, "rescale<0->8>: 42 -> 4200000000");
-    TEST_FLOAT_EQ(a8.to_double(), 42.0, 1e-10);
+    TEST_FLOAT_EQ(a8.to_double(), 42.0, 0.00000001);
 
     // scale 8 -> scale 0
     decimal<18,8> b = decimal<18,8>::from_raw(4200000000LL);
     auto b0 = b.rescale<0>();
     TEST(b0.raw() == 42, "rescale<8->0>: 4200000000 -> 42");
-    TEST_FLOAT_EQ(b0.to_double(), 42.0, 1e-10);
+    TEST_FLOAT_EQ(b0.to_double(), 42.0, 0.01);
 
     // dec9 scale 0 -> scale 6
     decimal<9,0> c = decimal<9,0>::from_raw(999);

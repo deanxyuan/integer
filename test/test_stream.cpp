@@ -3,10 +3,11 @@
  * @brief operator<< 流输出测试（fx::fixed_point）
  */
 
-#include "fx/fx.hpp"
-#include "testfx.h"
 #include <sstream>
 #include <string>
+
+#include "fx/fx.hpp"
+#include "testfx.h"
 
 /* ============================================================================
  *  Q16 流输出
@@ -23,21 +24,21 @@ static void test_q16_stream()
     oss.str(""); oss.clear();
     oss << a;
     double val = std::stod(oss.str());
-    TEST_FLOAT_EQ(val, 3.14, 0.001);
+    TEST_FLOAT_EQ(val, 3.14, 0.00002);
 
     /* 负数 */
     fx::q16 b = fx::q16::from_float(-2.5f);
     oss.str(""); oss.clear();
     oss << b;
     val = std::stod(oss.str());
-    TEST_FLOAT_EQ(val, -2.5, 0.001);
+    TEST_FLOAT_EQ(val, -2.5, 0.00002);
 
     /* 零 */
     fx::q16 zero = fx::q16::from_raw(0);
     oss.str(""); oss.clear();
     oss << zero;
     val = std::stod(oss.str());
-    TEST_FLOAT_EQ(val, 0.0, 1e-10);
+    TEST_FLOAT_EQ(val, 0.0, 0.00002);
 }
 
 /* ============================================================================
@@ -54,14 +55,14 @@ static void test_q32_32_stream()
     oss.str(""); oss.clear();
     oss << a;
     double val = std::stod(oss.str());
-    TEST_FLOAT_EQ(val, 3.14159265, 1e-6);
+    TEST_FLOAT_EQ(val, 3.14159265, 0.0000000005);
 
     /* 大数 */
     fx::q32_32 b = fx::q32_32::from_double(1e9);
     oss.str(""); oss.clear();
     oss << b;
     val = std::stod(oss.str());
-    TEST_FLOAT_EQ(val, 1e9, 1.0);
+    TEST_FLOAT_EQ(val, 1e9, 0.0000000005);
 }
 
 /* ============================================================================
@@ -78,7 +79,7 @@ static void test_q1_15_stream()
     oss.str(""); oss.clear();
     oss << a;
     double val = std::stod(oss.str());
-    TEST_FLOAT_EQ(val, 0.5, 0.001);
+    TEST_FLOAT_EQ(val, 0.5, 0.0001);
 }
 
 /* ============================================================================

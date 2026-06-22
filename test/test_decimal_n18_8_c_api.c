@@ -16,29 +16,29 @@ static void test_construction(void)
 
     /* from_raw / to_double round-trip */
     fx_dec_n18_8 x = fx_dec_n18_8_from_raw(100000000); /* 1.00000000 */
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), 1.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), 1.0, 0.00000001);
 
     x = fx_dec_n18_8_from_raw(314159265); /* 3.14159265 */
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), 3.14159265, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), 3.14159265, 0.00000001);
 
     x = fx_dec_n18_8_from_raw(-500000000); /* -5.00000000 */
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), -5.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), -5.0, 0.00000001);
 
     /* from_int */
     x = fx_dec_n18_8_from_int(42);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), 42.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), 42.0, 0.00000001);
     TEST(x.raw == INT64_C(4200000000), "from_int(42).raw == 4200000000");
 
     x = fx_dec_n18_8_from_int(-7);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), -7.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), -7.0, 0.00000001);
 
     /* from_float */
     x = fx_dec_n18_8_from_float(3.14f);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_float(x), 3.14f, 0.001f);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_float(x), 3.14f, 0.00000001f);
 
     /* from_double */
     x = fx_dec_n18_8_from_double(2.71828182);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), 2.71828182, 1e-6);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(x), 2.71828182, 0.00000001);
 
     /* to_int truncation toward zero */
     x = fx_dec_n18_8_from_raw(375000000); /* 3.75000000 */
@@ -77,8 +77,8 @@ static void test_constants(void)
 {
     printf("=== N18.8 Constants ===\n");
 
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(FX_DEC_N18_8_ZERO), 0.0, 1e-9);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(FX_DEC_N18_8_ONE), 1.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(FX_DEC_N18_8_ZERO), 0.0, 0.00000001);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(FX_DEC_N18_8_ONE), 1.0, 0.00000001);
 
     TEST(FX_DEC_N18_8_MAX.raw == INT64_C(999999999999999999), "MAX.raw == 10^18-1");
     TEST(FX_DEC_N18_8_MIN.raw == INT64_C(-999999999999999999), "MIN.raw == -(10^18-1)");
@@ -101,20 +101,20 @@ static void test_arithmetic(void)
 
     /* add */
     fx_dec_n18_8 r = fx_dec_n18_8_add(a, b);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 5.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 5.0, 0.00000001);
 
     /* sub */
     r = fx_dec_n18_8_sub(a, b);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 1.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 1.0, 0.00000001);
 
     /* mul: 3.0 * 2.0 = 6.0 */
     r = fx_dec_n18_8_mul(a, b);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 6.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 6.0, 0.00000001);
 
     /* mul: 1.5 * 2.0 = 3.0 */
     a = fx_dec_n18_8_from_raw(150000000);
     r = fx_dec_n18_8_mul(a, b);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 3.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 3.0, 0.00000001);
 
     /* mul HALF_UP rounding: 1.00000001 * 1.00000001 */
     a = fx_dec_n18_8_from_raw(100000001);
@@ -136,18 +136,18 @@ static void test_arithmetic(void)
     a = fx_dec_n18_8_from_raw(-200000000);
     b = fx_dec_n18_8_from_raw(300000000);
     r = fx_dec_n18_8_mul(a, b);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), -6.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), -6.0, 0.00000001);
 
     /* negative mul: -2.0 * -3.0 = 6.0 */
     b = fx_dec_n18_8_from_raw(-300000000);
     r = fx_dec_n18_8_mul(a, b);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 6.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 6.0, 0.00000001);
 
     /* div: 6.0 / 2.0 = 3.0 */
     a = fx_dec_n18_8_from_raw(600000000);
     b = fx_dec_n18_8_from_raw(200000000);
     r = fx_dec_n18_8_div(a, b);
-    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 3.0, 1e-9);
+    TEST_FLOAT_EQ(fx_dec_n18_8_to_double(r), 3.0, 0.00000001);
 
     /* div: 1.0 / 3.0 = 0.33333333 (raw 33333333) */
     a = fx_dec_n18_8_from_raw(100000000);

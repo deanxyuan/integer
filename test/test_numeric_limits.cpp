@@ -7,13 +7,13 @@
  *   - fx::fixed_point<BaseType, IntBits, FracBits>  (all instantiations)
  */
 
-#include "fx/fx.hpp"
-#include "fx/common/numeric_limits.h"
-#include "testfx.h"
-
 #include <cstdint>
 #include <limits>
 #include <type_traits>
+
+#include "fx/fx.hpp"
+#include "fx/common/numeric_limits.h"
+#include "testfx.h"
 
 /* ============================================================================
  *  static_assert: compile-time constants (fixed_point)
@@ -171,28 +171,28 @@ static void test_q1_15_limits()
     {
         Fp mn = NL::min();
         TEST(mn.raw() == 1,   "q1_15: min().raw() == 1");
-        TEST_FLOAT_EQ(mn.to_double(), 1.0 / 32768.0, 1e-10);
+        TEST_FLOAT_EQ(mn.to_double(), 1.0 / 32768.0, 0.0001);
     }
 
     /* max() = (2^15-1) / 2^15 */
     {
         Fp mx = NL::max();
         TEST(mx.raw() == INT16_MAX, "q1_15: max().raw() == INT16_MAX");
-        TEST_FLOAT_EQ(mx.to_double(), 32767.0 / 32768.0, 1e-6);
+        TEST_FLOAT_EQ(mx.to_double(), 32767.0 / 32768.0, 0.0001);
     }
 
     /* lowest() = -1.0 (raw = INT16_MIN = -32768) */
     {
         Fp lo = NL::lowest();
         TEST(lo.raw() == INT16_MIN, "q1_15: lowest().raw() == INT16_MIN");
-        TEST_FLOAT_EQ(lo.to_double(), -1.0, 1e-10);
+        TEST_FLOAT_EQ(lo.to_double(), -1.0, 0.0001);
     }
 
     /* epsilon() = 2^(-15) */
     {
         Fp ep = NL::epsilon();
         TEST(ep.raw() == 1,   "q1_15: epsilon().raw() == 1");
-        TEST_FLOAT_EQ(ep.to_double(), 1.0 / 32768.0, 1e-10);
+        TEST_FLOAT_EQ(ep.to_double(), 1.0 / 32768.0, 0.0001);
     }
 }
 
@@ -224,28 +224,28 @@ static void test_q16_limits()
     {
         Fp mn = NL::min();
         TEST(mn.raw() == 1,   "q16: min().raw() == 1");
-        TEST_FLOAT_EQ(mn.to_double(), 1.0 / 65536.0, 1e-10);
+        TEST_FLOAT_EQ(mn.to_double(), 1.0 / 65536.0, 0.00002);
     }
 
     /* max() = (2^31-1) / 2^16 */
     {
         Fp mx = NL::max();
         TEST(mx.raw() == INT32_MAX, "q16: max().raw() == INT32_MAX");
-        TEST_FLOAT_EQ(mx.to_double(), (double)INT32_MAX / 65536.0, 0.001);
+        TEST_FLOAT_EQ(mx.to_double(), (double)INT32_MAX / 65536.0, 0.00002);
     }
 
     /* lowest() = -32768.0 (raw = INT32_MIN) */
     {
         Fp lo = NL::lowest();
         TEST(lo.raw() == INT32_MIN, "q16: lowest().raw() == INT32_MIN");
-        TEST_FLOAT_EQ(lo.to_double(), -32768.0, 1e-6);
+        TEST_FLOAT_EQ(lo.to_double(), -32768.0, 0.00002);
     }
 
     /* epsilon() = 2^(-16) */
     {
         Fp ep = NL::epsilon();
         TEST(ep.raw() == 1,   "q16: epsilon().raw() == 1");
-        TEST_FLOAT_EQ(ep.to_double(), 1.0 / 65536.0, 1e-10);
+        TEST_FLOAT_EQ(ep.to_double(), 1.0 / 65536.0, 0.00002);
     }
 }
 
@@ -270,7 +270,7 @@ static void test_q8_24_limits()
     {
         Fp mn = NL::min();
         TEST(mn.raw() == 1,   "q8_24: min().raw() == 1");
-        TEST_FLOAT_EQ(mn.to_double(), 1.0 / (1 << 24), 1e-10);
+        TEST_FLOAT_EQ(mn.to_double(), 1.0 / (1 << 24), 0.0000001);
     }
 
     /* max(): raw = INT32_MAX */

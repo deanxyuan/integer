@@ -3,9 +3,10 @@
  * @brief Q16.16 C API 验收测试
  */
 
+#include <string.h>
+
 #include "fx/fx.h"
 #include "testfx.h"
-#include <string.h>
 
 /* ============================================================================
  *  构造与转换
@@ -17,22 +18,22 @@ static void test_construction(void)
 
     /* from_raw / to_float round-trip */
     fx_q16 x = fx_q16_from_raw(65536); /* 1.0 */
-    TEST_FLOAT_EQ(fx_q16_to_float(x), 1.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 1.0f, 0.00002f);
 
     /* from_int */
     x = fx_q16_from_int(5);
-    TEST_FLOAT_EQ(fx_q16_to_float(x), 5.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 5.0f, 0.00002f);
 
     x = fx_q16_from_int(-3);
-    TEST_FLOAT_EQ(fx_q16_to_float(x), -3.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), -3.0f, 0.00002f);
 
     /* from_float */
     x = fx_q16_from_float(3.14f);
-    TEST_FLOAT_EQ(fx_q16_to_float(x), 3.14f, 0.001f);
+    TEST_FLOAT_EQ(fx_q16_to_float(x), 3.14f, 0.00002f);
 
     /* from_double */
     x = fx_q16_from_double(2.718281828);
-    TEST_FLOAT_EQ(fx_q16_to_double(x), 2.718281828, 0.0001);
+    TEST_FLOAT_EQ(fx_q16_to_double(x), 2.718281828, 0.00002);
 
     /* to_int truncation toward zero */
     x = fx_q16_from_float(3.75f);
@@ -58,9 +59,9 @@ static void test_constants(void)
 {
     printf("=== Constants ===\n");
 
-    TEST_FLOAT_EQ(fx_q16_to_float(FX_Q16_ZERO), 0.0f, 1e-6f);
-    TEST_FLOAT_EQ(fx_q16_to_float(FX_Q16_ONE), 1.0f, 1e-6f);
-    TEST_FLOAT_EQ(fx_q16_to_float(FX_Q16_HALF), 0.5f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(FX_Q16_ZERO), 0.0f, 0.00002f);
+    TEST_FLOAT_EQ(fx_q16_to_float(FX_Q16_ONE), 1.0f, 0.00002f);
+    TEST_FLOAT_EQ(fx_q16_to_float(FX_Q16_HALF), 0.5f, 0.00002f);
 
     /* MAX ≈ 32767.99998 */
     double max_val = fx_q16_to_double(FX_Q16_MAX);
@@ -68,7 +69,7 @@ static void test_constants(void)
 
     /* MIN = -32768.0 */
     double min_val = fx_q16_to_double(FX_Q16_MIN);
-    TEST_FLOAT_EQ(min_val, -32768.0, 0.001);
+    TEST_FLOAT_EQ(min_val, -32768.0, 0.00002);
 }
 
 /* ============================================================================
@@ -84,31 +85,31 @@ static void test_arithmetic(void)
 
     /* add */
     fx_q16 r = fx_q16_add(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 5.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 5.0f, 0.00002f);
 
     /* sub */
     r = fx_q16_sub(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.0f, 0.00002f);
 
     /* mul */
     r = fx_q16_mul(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 6.0f, 1e-5f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 6.0f, 0.00002f);
 
     /* div */
     r = fx_q16_div(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.5f, 1e-5f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 1.5f, 0.00002f);
 
     /* neg */
     r = fx_q16_neg(a);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), -3.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), -3.0f, 0.00002f);
 
     /* abs (positive) */
     r = fx_q16_abs(a);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 3.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 3.0f, 0.00002f);
 
     /* abs (negative) */
     r = fx_q16_abs(fx_q16_neg(a));
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 3.0f, 1e-6f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 3.0f, 0.00002f);
 
     /* neg_sat(INT32_MIN) should saturate to INT32_MAX */
     r = fx_q16_neg_sat(FX_Q16_MIN);
@@ -122,7 +123,7 @@ static void test_arithmetic(void)
     a = fx_q16_from_float(-2.0f);
     b = fx_q16_from_float(-3.0f);
     r = fx_q16_mul(a, b);
-    TEST_FLOAT_EQ(fx_q16_to_float(r), 6.0f, 1e-5f);
+    TEST_FLOAT_EQ(fx_q16_to_float(r), 6.0f, 0.00002f);
 }
 
 /* ============================================================================

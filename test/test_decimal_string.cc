@@ -3,10 +3,11 @@
  * @brief decimal template — from_string and to_string tests
  */
 
-#include "fx/decimal/decimal.hpp"
-#include "testfx.h"
 #include <cstring>
 #include <string>
+
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 
 #define TEST_STR_EQ(a, b) \
     TEST(std::string(a) == std::string(b), #a " == " #b)

@@ -3,10 +3,11 @@
  * @brief std::hash<fx::decimal<>> 特化测试
  */
 
-#include "fx/decimal/decimal.hpp"
-#include "testfx.h"
 #include <functional>
 #include <cstdint>
+
+#include "fx/decimal/decimal.hpp"
+#include "testfx.h"
 
 using namespace fx;
 
