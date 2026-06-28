@@ -133,8 +133,15 @@ static inline fx_q16 fx_q16_cos(fx_q16 x)
     fx_q16 shifted;
     /* 使用 int64_t 避免 x.raw + HALF_PI 有符号溢出 UB */
     int64_t sum = (int64_t)x.raw + FX_Q16_HALF_PI;
-    shifted.raw = (int32_t)(sum > INT32_MAX ? INT32_MAX :
-                            sum < INT32_MIN ? INT32_MIN : sum);
+    if (sum > INT32_MAX || sum < INT32_MIN) {
+        /* 极值输入：先模 2π 归约再偏移，确保结果在 int32_t 范围内 */
+        int64_t raw = (int64_t)x.raw;
+        if (raw >= FX_Q16_2PI || raw <= -FX_Q16_2PI) {
+            raw %= FX_Q16_2PI;
+        }
+        sum = raw + FX_Q16_HALF_PI;
+    }
+    shifted.raw = (int32_t)sum;
     return fx_q16_sin(shifted);
 }
 
@@ -228,6 +235,11 @@ static inline fx_q16 fx_q16_atan2(fx_q16 y, fx_q16 x)
     /* 使用 64 位除法避免精度损失 */
     raw_atan = (int32_t)(((int64_t)ay << 16) / ax);
 
+    /* 钳位到 [0, 65535]：当 ay == ax 时 raw_atan == 65536，
+     * 导致 idx == 256, idx+1 == 257 越界 fx_atan_table[257]。
+     * 65535 足够逼近 1.0，最后一项 table[256] ≈ atan(1) = π/4 */
+    if (raw_atan > 65535) raw_atan = 65535;
+
     /* 查表：idx = raw_atan >> 8，范围 [0, 255] */
     idx  = raw_atan >> 8;
     frac = raw_atan & 0xFF;
@@ -314,7 +326,14 @@ static inline fx_q16 fx_q16_cos_fast(fx_q16 x)
     fx_q16 shifted;
     /* 使用 int64_t 避免 x.raw + HALF_PI 有符号溢出 UB */
     int64_t sum = (int64_t)x.raw + FX_Q16_HALF_PI;
-    shifted.raw = (int32_t)(sum > INT32_MAX ? INT32_MAX :
-                            sum < INT32_MIN ? INT32_MIN : sum);
+    if (sum > INT32_MAX || sum < INT32_MIN) {
+        /* 极值输入：先模 2π 归约再偏移，确保结果在 int32_t 范围内 */
+        int64_t raw = (int64_t)x.raw;
+        if (raw >= FX_Q16_2PI || raw <= -FX_Q16_2PI) {
+            raw %= FX_Q16_2PI;
+        }
+        sum = raw + FX_Q16_HALF_PI;
+    }
+    shifted.raw = (int32_t)sum;
     return fx_q16_sin_fast(shifted);
 }

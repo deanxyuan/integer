@@ -11,6 +11,10 @@
  * All functions are static inline, zero-overhead abstractions.
  * Ordinary arithmetic does not check for overflow (caller ensures range);
  * _sat suffixed versions saturate to [MIN, MAX].
+ *
+ * NOTE: 仅 GCC/Clang（__int128）可用。MSVC 不支持 __int128 且无软件回退。
+ *       需要在 MSVC 上使用 ≥18 位精度的，请用 n18_* 系列（底层使用 int64_t
+ *       配合 _mul128/_umul128 实现 128 位中间运算）。
  */
 
 #pragma once

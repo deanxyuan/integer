@@ -27,12 +27,18 @@ namespace detail {
 //  den must be positive (it's a power of 10)
 // ============================================================================
 
+// Safely compute absolute value of num without UB for INT64_MIN
+inline uint64_t safe_abs64(int64_t num) {
+    // -(num + 1) avoids overflow for INT64_MIN; then +1 recovers correct abs
+    return (uint64_t)(-(num + 1)) + 1;
+}
+
 // HALF_UP: round half away from zero
 inline int64_t round_div_half_up(int64_t num, int64_t den) {
     if (num >= 0) {
         return (num + den / 2) / den;
     } else {
-        return -(((-num) + den / 2) / den);
+        return -(int64_t)((safe_abs64(num) + den / 2) / den);
     }
 }
 
@@ -59,7 +65,7 @@ inline int64_t round_div_half_down(int64_t num, int64_t den) {
     if (num >= 0) {
         return (num + (den - 1) / 2) / den;
     } else {
-        return -(((-num) + (den - 1) / 2) / den);
+        return -(int64_t)((safe_abs64(num) + (den - 1) / 2) / den);
     }
 }
 
@@ -68,7 +74,7 @@ inline int64_t round_div_ceiling(int64_t num, int64_t den) {
     if (num >= 0) {
         return (num + den - 1) / den;
     } else {
-        return -((-num) / den);
+        return -(int64_t)(safe_abs64(num) / den);
     }
 }
 
@@ -77,7 +83,7 @@ inline int64_t round_div_floor(int64_t num, int64_t den) {
     if (num >= 0) {
         return num / den;
     } else {
-        return -(((-num) + den - 1) / den);
+        return -(int64_t)((safe_abs64(num) + den - 1) / den);
     }
 }
 

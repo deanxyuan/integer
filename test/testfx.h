@@ -29,7 +29,8 @@
 #include <math.h>
 #endif
 
-/** Global test counters */
+/** Global test counters — per-TU (static)。每个测试可执行文件独立计数。
+ *  若合并多个翻译单元到同一可执行文件，需改为 extern + 单一实现文件。 */
 static int g_pass = 0;
 static int g_fail = 0;
 

@@ -92,9 +92,9 @@ static inline fx_q16 fx_q16_sqrt(fx_q16 x)
  */
 static inline fx_q16 fx_q16_lerp(fx_q16 a, fx_q16 b, fx_q16 t)
 {
-    /* a + (b - a) * t */
-    int32_t diff = b.raw - a.raw;
-    int64_t prod = ((int64_t)diff * t.raw) >> 16;
+    /* a + (b - a) * t；使用 int64_t 避免极端值相减溢出 */
+    int64_t diff = (int64_t)b.raw - (int64_t)a.raw;
+    int64_t prod = (diff * t.raw) >> 16;
     fx_q16 r;
     r.raw = a.raw + (int32_t)prod;
     return r;

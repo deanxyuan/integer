@@ -10,7 +10,7 @@
 /* 版本信息 */
 #define FX_VERSION_MAJOR 0
 #define FX_VERSION_MINOR 1
-#define FX_VERSION_PATCH 0
+#define FX_VERSION_PATCH 1
 
 /* 类型定义 */
 #include "fx/common/types.h"

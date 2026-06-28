@@ -23,7 +23,31 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
-- `fx::sub_array` wrapper added to simd.hpp (was missing despite C function existing)
+- `n18_4.h`: fix MAX_RAW from 10^16-1 to 10^18-1 (was 100× range loss due to typo)
+- `simd_ops.h`: fix SSE4.1 `fx_q16_mul_array` shuffle masks — wrong element positions on Haswell+
+- `math_trig.h`: fix `fx_q16_atan2` OOB read on `fx_atan_table[257]` when `ay == ax`
+- `platform.h`: fix 32-bit MSVC SSE2 detection (`defined(_M_IX86_FP) >= 2` → `_M_IX86_FP >= 2`)
+- `decimal_template.h`: document `w__udivmod128` precondition `uh < d`, add debug assert
+- `decimal_rounding.h`: fix `-INT64_MIN` signed overflow UB in all rounding helpers (add `safe_abs64`)
+- `math_trig.h`: fix `fx_q16_cos` / `fx_q16_cos_fast` — modulo 2π reduce before π/2 shift for extreme inputs
+- `decimal_template.h`: document correct behavior of negative `from_int` boundary check (C truncation + `<` semantics)
+- `decimal.hpp`: fix `std::hash<decimal<19,S,R>>` discarding upper 64 bits on GCC/Clang; use combined hash
+- `int128.h`: fix signed left-shift UB in `operator<<` (use unsigned intermediate); document `operator*` -2^127 edge case
+- `math_sqrt.h`: fix `fx_q16_lerp` int32_t diff overflow — use int64_t
+- `bit_ops.h`: document C/C++ namespace linkage behavior
+- `numeric_limits.h`: use `30103LL` to avoid potential int overflow for wide types
+- `assert.h`: add `#include "fx/detail/platform.h"` (FX_DEBUG was never defined if assert.h included first); document per-TU handler limitation
+- `math_explog.h`: fix software `fx_math_clz32(0)` returning 31 instead of 32
+- `n19_*.h`: document GCC/Clang-only requirement (no __int128 on MSVC)
+- `simd_dec_ops.h`: document strict-aliasing assumptions in SIMD pointer casts
+- `decimal.hpp`: `from_string` use WiderType for int_part accumulator (avoids overflows for P≥10)
+- `fx.h`: bump `FX_VERSION_PATCH` to 1
+- `CMakeLists.txt`: bump project version to 0.1.1
+
+### Added
+
+- `test_decimal_n18_2_c_api.c`: dedicated C API test for n18_2 (was the only decimal type without one)
+- `README.md`: platform notes (n19 MSVC limitation), updated n18_4 range, version badge
 
 ## [0.1.0] - 2026-06-20
 

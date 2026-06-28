@@ -56,7 +56,7 @@
 #if !defined(FX_HAS_SSE2)
 #  if defined(__SSE2__)
 #    define FX_HAS_SSE2 1
-#  elif defined(_MSC_VER) && (defined(_M_AMD64) || defined(_M_X64) || defined(_M_IX86_FP) >= 2)
+#  elif defined(_MSC_VER) && (defined(_M_AMD64) || defined(_M_X64) || _M_IX86_FP >= 2)
 #    define FX_HAS_SSE2 1
 #  endif
 #endif

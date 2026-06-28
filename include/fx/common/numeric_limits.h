@@ -139,7 +139,7 @@ public:
                                   : IntegerBits;
     // digits10: maximum number of decimal digits that can be represented
     //   floor(digits * log10(2))
-    static constexpr int digits10 = static_cast<int>(digits * 30103 / 100000);
+    static constexpr int digits10 = static_cast<int>(digits * 30103LL / 100000);
     static constexpr int max_digits10 = 0;             // not a floating type
 
     // --- Radix and exponent ---

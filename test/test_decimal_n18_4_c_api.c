@@ -62,8 +62,8 @@ static void test_construction(void)
     TEST(fx_dec_n18_4_fractional_part(x) == -7525, "fractional_part(-3.7525) == -7525");
 
     /* from_int saturation */
-    x = fx_dec_n18_4_from_int(INT64_C(999999999999)); /* MAX_RAW/10000, safe */
-    TEST(x.raw == INT64_C(999999999999) * 10000, "from_int large positive");
+    x = fx_dec_n18_4_from_int(INT64_C(99999999999999)); /* MAX_RAW/10000, safe */
+    TEST(x.raw == INT64_C(99999999999999) * 10000, "from_int large positive");
 
     x = fx_dec_n18_4_from_int(INT64_C(999999999999999)); /* would overflow */
     TEST(x.raw == FX_DEC_N18_4_MAX_RAW, "from_int saturates to MAX");
@@ -80,12 +80,12 @@ static void test_constants(void)
     TEST_FLOAT_EQ(fx_dec_n18_4_to_double(FX_DEC_N18_4_ZERO), 0.0, 0.0001);
     TEST_FLOAT_EQ(fx_dec_n18_4_to_double(FX_DEC_N18_4_ONE), 1.0, 0.0001);
 
-    TEST(FX_DEC_N18_4_MAX.raw == INT64_C(9999999999999999), "MAX.raw == 10^16-1");
-    TEST(FX_DEC_N18_4_MIN.raw == INT64_C(-9999999999999999), "MIN.raw == -(10^16-1)");
+    TEST(FX_DEC_N18_4_MAX.raw == INT64_C(999999999999999999), "MAX.raw == 10^18-1");
+    TEST(FX_DEC_N18_4_MIN.raw == INT64_C(-999999999999999999), "MIN.raw == -(10^18-1)");
 
     /* MAX raw fits in int64_t, to_double is exact enough to verify */
     double max_val = fx_dec_n18_4_to_double(FX_DEC_N18_4_MAX);
-    TEST(max_val > 999999999999.0 && max_val < 10000000000001.0, "MAX in range");
+    TEST(max_val > 99999999999999.0 && max_val < 1000000000000001.0, "MAX in range");
 }
 
 /* ============================================================================

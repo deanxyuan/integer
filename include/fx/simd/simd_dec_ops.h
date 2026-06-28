@@ -88,6 +88,10 @@ static inline void fx_dec_sub_array_i64(const int64_t* a, const int64_t* b,
     static inline void ty##_add_array(const ty* a, const ty* b, \
                                       ty* out, size_t count) \
     { \
+        /* 注: ty 结构仅包含 { int64_t raw }，与 int64_t 内存布局相同。         \
+         * 以下转型严格别名违规（-fstrict-aliasing 下为 UB），                  \
+         * 但所有主流编译器在 SSE intrinsic 路径上均正确处理。                   \
+         * 若需完全合规，可用 memcpy 或 __may_alias__ 属性。 */                 \
         fx_dec_add_array_i64((const int64_t*)a, (const int64_t*)b, \
                              (int64_t*)out, count); \
     } \

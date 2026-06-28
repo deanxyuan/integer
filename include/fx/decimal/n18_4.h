@@ -3,7 +3,7 @@
  * @brief NUMERIC(18,4) decimal fixed-point C API
  *
  * NUMERIC(18,4) format: 18 digits total, 4 digits after decimal point
- *   - Range:   [-9999999999999.9999, 9999999999999.9999]
+ *   - Range:   [-99999999999999.9999, 99999999999999.9999]
  *   - Precision: 1/10000 = 0.0001
  *   - Storage:   single int64_t, value = real * 10000
  *   - scale_factor = 10000 (10^4)
@@ -29,8 +29,8 @@
 #define FX_DEC_NAME         n18_4
 #define FX_DEC_SCALE        INT64_C(10000)
 #define FX_DEC_SCALE_DIGITS 4
-#define FX_DEC_MAX_RAW      INT64_C(9999999999999999)
-#define FX_DEC_MIN_RAW      INT64_C(-9999999999999999)
+#define FX_DEC_MAX_RAW      INT64_C(999999999999999999)
+#define FX_DEC_MIN_RAW      INT64_C(-999999999999999999)
 #define FX_DEC_NEEDS_WIDE   1
 
 #include "fx/detail/decimal_template.h"
@@ -40,16 +40,16 @@
 #define FX_DEC_N18_4_DEFINED
 #endif
 #define FX_DEC_N18_4_SCALE   INT64_C(10000)
-#define FX_DEC_N18_4_MAX_RAW INT64_C(9999999999999999)
-#define FX_DEC_N18_4_MIN_RAW INT64_C(-9999999999999999)
+#define FX_DEC_N18_4_MAX_RAW INT64_C(999999999999999999)
+#define FX_DEC_N18_4_MIN_RAW INT64_C(-999999999999999999)
 #ifdef __cplusplus
 #define FX_DEC_N18_4_ZERO (fx_dec_n18_4{ 0 })
 #define FX_DEC_N18_4_ONE  (fx_dec_n18_4{ INT64_C(10000) })
-#define FX_DEC_N18_4_MAX  (fx_dec_n18_4{ INT64_C(9999999999999999) })
-#define FX_DEC_N18_4_MIN  (fx_dec_n18_4{ INT64_C(-9999999999999999) })
+#define FX_DEC_N18_4_MAX  (fx_dec_n18_4{ INT64_C(999999999999999999) })
+#define FX_DEC_N18_4_MIN  (fx_dec_n18_4{ INT64_C(-999999999999999999) })
 #else
 #define FX_DEC_N18_4_ZERO ((fx_dec_n18_4){ 0 })
 #define FX_DEC_N18_4_ONE  ((fx_dec_n18_4){ INT64_C(10000) })
-#define FX_DEC_N18_4_MAX  ((fx_dec_n18_4){ INT64_C(9999999999999999) })
-#define FX_DEC_N18_4_MIN  ((fx_dec_n18_4){ INT64_C(-9999999999999999) })
+#define FX_DEC_N18_4_MAX  ((fx_dec_n18_4){ INT64_C(999999999999999999) })
+#define FX_DEC_N18_4_MIN  ((fx_dec_n18_4){ INT64_C(-999999999999999999) })
 #endif

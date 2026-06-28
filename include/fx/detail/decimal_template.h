@@ -47,6 +47,13 @@ typedef struct { int64_t raw; } FX_DEC_TY;
 #  include <intrin.h>
 #  if defined(FX_HAS_MSVC_MUL128)
 
+/**
+ * 128-bit / 64-bit 无符号除法。
+ * 前提条件: uh < d（高 64 位必须小于除数），否则商丢失。
+ *          本库所有调用点均满足此条件（UH 来自 64×64→128 乘法高位，且 d = FX_DEC_SCALE 始终大于该高位）。
+ * 返回值: 商
+ * rem:    余数（若非 NULL）
+ */
 static inline uint64_t FX_DEC_FN(w__udivmod128)(uint64_t uh, uint64_t ul,
                                                  uint64_t d, uint64_t* rem)
 {
@@ -54,8 +61,12 @@ static inline uint64_t FX_DEC_FN(w__udivmod128)(uint64_t uh, uint64_t ul,
         if (rem) *rem = ul % d;
         return ul / d;
     }
+#if FX_DEBUG
+    if (uh >= d) { if (rem) *rem = 0; return 0; }
+#endif
     uint64_t q = 0;
     uint64_t r = 0;
+    /* 第一段循环处理 uh：仅推进余数状态，不产生商位（uh < d 保证商来自 ul） */
     for (int i = 63; i >= 0; i--) {
         r = (r << 1) | ((uh >> i) & 1);
         if (r >= d) r -= d;
@@ -170,6 +181,11 @@ static inline FX_DEC_TY FX_DEC_FN(from_int)(int64_t n)
     if (n > FX_DEC_MAX_RAW / FX_DEC_SCALE) {
         r.raw = FX_DEC_MAX_RAW;
     } else if (n < FX_DEC_MIN_RAW / FX_DEC_SCALE) {
+        /* C 整数除法向零截断，对于负值等于 ceil 除法。
+         * 由于 MAX_RAW = 10^P-1 永不被 SCALE = 10^S 整除，
+         * MIN_RAW / SCALE 的 ceil 严格大于 floor，
+         * 因此 n < ceil 能正确捕获 floor(n) 的溢出。
+         * 例: MIN_RAW=-9999999 SCALE=100 → trunc=-99999, n<-99999 捕获 n=-100000 */
         r.raw = FX_DEC_MIN_RAW;
     } else {
         r.raw = n * FX_DEC_SCALE;
@@ -329,7 +345,8 @@ static inline FX_DEC_TY FX_DEC_FN(from_string)(const char* str)
  */
 static inline int FX_DEC_FN(to_string)(FX_DEC_TY x, char* buf, size_t size)
 {
-    if (!buf || size < (size_t)(FX_DEC_SCALE_DIGITS + 3)) return -1;
+    /* 快速早期检查：至少需要容纳 "0.0\\0" 或 "-0.0\\0" */
+    if (!buf || size < 5) return -1;
 
     int64_t raw = x.raw;
     int neg = (raw < 0);

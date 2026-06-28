@@ -23,9 +23,10 @@
  *  与 bit_ops.h 中的 fx::clz32 功能相同，但为 C 兼容版本。
  * ============================================================================ */
 
-/** 32 位前导零计数（输入必须非零）。 */
+/** 32 位前导零计数（输入为 0 时返回 32）。 */
 static inline int fx_math_clz32(uint32_t x)
 {
+    if (x == 0) return 32;
 #if defined(FX_COMPILER_GCC) || defined(FX_COMPILER_CLANG)
     return __builtin_clz(x);
 #elif defined(FX_COMPILER_MSVC)

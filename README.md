@@ -1,10 +1,15 @@
 # integer — High-Performance Fixed-Point Math Library
 
-Header-only C/C++ library for deterministic fixed-point arithmetic.
+Header-only C/C++ library for deterministic fixed-point arithmetic.  
+**Version 0.1.1** — [Changelog](CHANGELOG.md)
 
 ## Features
 
 - **Multiple Q formats**: Q1.15, Q16.16, Q8.24, Q32.32, Q64.64
+- **Decimal NUMERIC(P,S) types**: 8 predefined types (n9_2 through n19_6), C++ template `fx::decimal<P,S,R>`
+- **String conversion**: `from_string` / `to_string` with overflow detection
+- **Rescale**: runtime precision conversion between different scales
+- **6 rounding modes**: HALF_UP (default), HALF_EVEN, HALF_DOWN, TRUNCATE, CEILING, FLOOR
 - **Generic C++ template**: `fx::fixed_point<BaseType, IntBits, FracBits>`
 - **Complete math library**: sqrt, sin, cos, atan2, exp, log, pow
 - **Saturating arithmetic**: optional overflow clamping
@@ -51,7 +56,7 @@ target_link_libraries(my_app PRIVATE fx::fx)
 include(FetchContent)
 FetchContent_Declare(fx
     GIT_REPOSITORY https://github.com/user/integer.git
-    GIT_TAG v1.0.0
+    GIT_TAG v0.1.1
 )
 FetchContent_MakeAvailable(fx)
 ```
@@ -103,7 +108,7 @@ Copy `include/fx/` into your project and add to include path.
 |------|--------|-------|-----------|
 | `fx_dec_n9_2` | NUMERIC(9,2) | ±9999999.99 | 0.01 |
 | `fx_dec_n18_2` | NUMERIC(18,2) | ±9999999999999999.99 | 0.01 |
-| `fx_dec_n18_4` | NUMERIC(18,4) | ±9999999999999.9999 | 0.0001 |
+| `fx_dec_n18_4` | NUMERIC(18,4) | ±99999999999999.9999 | 0.0001 |
 | `fx_dec_n18_6` | NUMERIC(18,6) | ±999999999999.999999 | 0.000001 |
 | `fx_dec_n18_8` | NUMERIC(18,8) | ±9999999999.99999999 | 0.00000001 |
 | `fx_dec_n19_2` | NUMERIC(19,2) | ±10^17-0.01 | 0.01 |
@@ -113,8 +118,12 @@ Copy `include/fx/` into your project and add to include path.
 ### Decimal Types (C++)
 
 `fx::decimal<Precision, Scale, Round>` template with predefined aliases:
-`fx::dec9_2`, `fx::dec18_2`, `fx::dec18_4`, `fx::dec18_6`, `fx::dec18_8`,
+`fx::dec9_2`, `fx::dec9_4`, `fx::dec9_6`,
+`fx::dec18_2`, `fx::dec18_4`, `fx::dec18_6`, `fx::dec18_8`,
 `fx::dec19_2`, `fx::dec19_4`, `fx::dec19_6`.
+
+> `dec9_4` and `dec9_6` are C++-only (no C API header); all other aliases have
+> corresponding C types (`fx_dec_n*_*`) in their respective headers.
 
 Rounding modes: `fx::rounding_mode::HALF_UP` (default), `HALF_EVEN`, `HALF_DOWN`, `TRUNCATE`, `CEILING`, `FLOOR`.
 
@@ -210,6 +219,19 @@ cmake --build build
 > **Note**: The C++ API uses `constexpr` on most member functions and helpers.
 > On C++14+ these evaluate at compile time. On C++11 they compile as ordinary
 > `inline` functions — fully functional, but without compile-time evaluation.
+
+## Platform Notes
+
+| Platform | Status |
+|----------|--------|
+| GCC/Clang (Linux/macOS) | All types including n19_* (__int128) |
+| MSVC x64 | All types except n19_* (no __int128 support; use n18_* instead) |
+| MSVC x86 | Scalar fallback path only (SSE2 detection fixed in v0.1.1) |
+
+> **Note**: n19_* types (`fx_dec_n19_2`, `fx_dec_n19_4`, `fx_dec_n19_6`, `fx::dec19_*`)
+> require 128-bit integer support and are available on GCC/Clang only.
+> On MSVC, use the equivalent n18_* types which achieve 128-bit intermediate precision
+> via `_mul128` / `_umul128` intrinsics.
 
 ## License
 

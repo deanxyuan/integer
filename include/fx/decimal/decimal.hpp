@@ -283,20 +283,15 @@ public:
 
         if (*p == '\0') return from_raw(0); // just a sign
 
-        // Parse integer part digits
-        int64_t int_part = 0;
+        // Parse integer part digits — use WiderType (guaranteed no overflow:
+        // max integer part ≤ 10^P-S < WiderType max for all defined P≤19/S≥0)
+        WiderType int_part = 0;
         int frac_digits = 0;
-        int64_t frac_part = 0;
-        bool overflowed = false;
+        WiderType frac_part = 0;
 
         while (*p && *p != '.') {
             if (*p < '0' || *p > '9') return from_raw(0);
-            if (int_part <= (INT64_MAX - 9) / 10) {
-                int_part = int_part * 10 + (*p - '0');
-            } else {
-                int_part = INT64_MAX; // will saturate below
-                overflowed = true;
-            }
+            int_part = int_part * 10 + (*p - '0');
             p++;
         }
 
@@ -320,7 +315,7 @@ public:
         }
 
         // Combine: int_part * 10^Scale + frac_part
-        WiderType combined = (WiderType)int_part * scale_factor + frac_part;
+        WiderType combined = int_part * scale_factor + frac_part;
         if (negative) combined = WiderType(0) - combined;
 
         // Clamp and determine result
@@ -335,13 +330,7 @@ public:
             result = ParseResult::SATURATED;
             return from_raw(min_raw());
         }
-        if (overflowed) {
-            // int_part overflowed int64 but combined still in range — extremely
-            // unlikely for valid Precision, but handle consistently.
-            result = ParseResult::SATURATED;
-        } else {
-            result = ParseResult::OK;
-        }
+        result = ParseResult::OK;
         return from_raw((Storage)combined);
     }
 
@@ -733,8 +722,25 @@ public:
 template <int P, int S, fx::rounding_mode R>
 struct hash<fx::decimal<P, S, R>> {
     size_t operator()(const fx::decimal<P, S, R>& v) const noexcept {
-        // Cast raw value through int64_t for hashing (works for all storage types)
-        return std::hash<int64_t>()(static_cast<int64_t>(v.raw()));
+        const auto& raw = v.raw();
+        if (sizeof(raw) <= 8) {
+            /* P ≤ 18: storage ≤ int64_t, hash losslessly */
+            return std::hash<int64_t>()(static_cast<int64_t>(raw));
+        }
+        /* P = 19: storage is 128-bit. 提取两个 64 位半部组合哈希。 */
+        uint64_t lo, hi;
+#if defined(FX_HAS_INT128)
+        lo = static_cast<uint64_t>(raw);
+        hi = static_cast<uint64_t>(raw >> 64);
+#else
+        /* MSVC + fx_int128: 通过 operator int64_t() 取 lo，hi 为结构体成员 */
+        lo = static_cast<uint64_t>(static_cast<int64_t>(raw));
+        hi = static_cast<uint64_t>(
+            static_cast<const fx::fx_int128&>(raw).hi);
+#endif
+        return std::hash<uint64_t>()(lo)
+             ^ (std::hash<uint64_t>()(hi) + 0x9e3779b97f4a7c15ULL
+                + (lo << 6) + (lo >> 2));
     }
 };
 

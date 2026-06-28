@@ -49,7 +49,7 @@ struct fx_int128 {
     constexpr fx_int128(int64_t v) : lo(v), hi(v < 0 ? -1 : 0) {}
     constexpr fx_int128(int64_t h, int64_t l) : lo(l), hi(h) {}
 
-    // ---- Arithmetic operators ----
+    // ---- Arithmetic operators (constexpr on C++14+; inline-only for C++11 compat) ----
 
     inline fx_int128 operator+(const fx_int128& rhs) const {
         uint64_t rlo = (uint64_t)lo + (uint64_t)rhs.lo;
@@ -66,7 +66,9 @@ struct fx_int128 {
     inline fx_int128 operator*(const fx_int128& rhs) const {
         bool neg = (hi < 0) != (rhs.hi < 0);
 
-        // 取绝对值 (avoid al/ah/bl/bh — MSVC x86 register names)
+        /* 取绝对值。注：-2^127（hi=INT64_MIN, lo=0）取反后为自身
+         * （补码没有 +2^127），但第二段取反会抵消此误差，乘法结果正确。
+         * 中间结果若被 operator double() 等方法消费则可能产生错误值。 */
         uint64_t lo_a = (uint64_t)lo;
         uint64_t hi_a = (uint64_t)hi;
         if (hi < 0) {
@@ -207,9 +209,10 @@ struct fx_int128 {
     inline fx_int128 operator<<(int shift) const {
         if (shift <= 0) return *this;
         if (shift >= 128) return fx_int128(0);
-        if (shift >= 64) return fx_int128(lo << (shift - 64), 0);
-        int64_t rhi = (hi << shift) | ((uint64_t)lo >> (64 - shift));
-        int64_t rlo = lo << shift;
+        if (shift >= 64) return fx_int128((int64_t)((uint64_t)lo << (shift - 64)), 0);
+        /* All shifts via unsigned intermediateto avoid signed left-shift UB */
+        int64_t rlo = (int64_t)((uint64_t)lo << shift);
+        int64_t rhi = (int64_t)(((uint64_t)hi << shift) | ((uint64_t)lo >> (64 - shift)));
         return fx_int128(rhi, rlo);
     }
 

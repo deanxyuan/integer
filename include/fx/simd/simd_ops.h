@@ -142,10 +142,13 @@ static inline void fx_q16_mul_array(const fx_q16* a, const fx_q16* b,
         prod_even = _mm_srli_epi64(prod_even, 16);
         prod_odd  = _mm_srli_epi64(prod_odd, 16);
 
-        /* 打包: 取每个 64 位结果的低 32 位，交错合并 */
-        prod_even = _mm_shuffle_epi32(prod_even, _MM_SHUFFLE(0, 0, 2, 0));
-        prod_odd  = _mm_shuffle_epi32(prod_odd, _MM_SHUFFLE(0, 0, 2, 0));
+        /* 打包: 取每个 64 位结果的低 32 位，交错合并。
+         * prod_even 低 32 位已在 64 位 lane 的 [31:0]，直接用掩码保留
+         * 位置 0 和 2；prod_odd 左移 32 位将低 32 位移至位置 1 和 3，
+         * 再用掩码保留。最后 OR 合并。 */
+        prod_even = _mm_and_si128(prod_even, _mm_set_epi32(0, -1, 0, -1));
         prod_odd  = _mm_slli_epi64(prod_odd, 32);
+        prod_odd  = _mm_and_si128(prod_odd, _mm_set_epi32(-1, 0, -1, 0));
         __m128i vr = _mm_or_si128(prod_even, prod_odd);
 
         _mm_storeu_si128((__m128i*)(out + i), vr);

@@ -357,16 +357,16 @@ static void test_n18_4_from_string(void)
     x = fx_dec_n18_4_from_string("1.12345");
     TEST(x.raw == 11234, "n18_4 from_string(\"1.12345\") truncates to 4 digits");
 
-    /* Exact max value */
-    x = fx_dec_n18_4_from_string("999999999999.9999");
+    /* Exact max value: 14 integer + 4 fractional = 18 digits = 10^18-1 */
+    x = fx_dec_n18_4_from_string("99999999999999.9999");
     TEST(x.raw == FX_DEC_N18_4_MAX_RAW, "n18_4 from_string exact max value");
 
-    /* Overflow saturates to MAX */
-    x = fx_dec_n18_4_from_string("9999999999999.9999");
+    /* Overflow saturates to MAX (15 integer + 4 frac = 19 digits > P=18) */
+    x = fx_dec_n18_4_from_string("999999999999999.9999");
     TEST(x.raw == FX_DEC_N18_4_MAX_RAW, "n18_4 from_string overflow saturates to MAX");
 
     /* Negative overflow saturates to MIN */
-    x = fx_dec_n18_4_from_string("-9999999999999.9999");
+    x = fx_dec_n18_4_from_string("-999999999999999.9999");
     TEST(x.raw == FX_DEC_N18_4_MIN_RAW, "n18_4 from_string negative overflow saturates to MIN");
 }
 
@@ -397,13 +397,13 @@ static void test_n18_4_try_from_string_errors(void)
     TEST(rc == 0, "n18_4 try_from_string(\"123.45\") == 0 (exact)");
     TEST(out.raw == 1234500, "n18_4 try_from_string(\"123.45\") raw == 1234500");
 
-    /* Saturation: positive overflow */
-    rc = fx_dec_n18_4_try_from_string("9999999999999.9999", &out);
+    /* Saturation: positive overflow (15 int + 4 frac = 19 digits > P=18) */
+    rc = fx_dec_n18_4_try_from_string("999999999999999.9999", &out);
     TEST(rc == 1, "n18_4 try_from_string overflow == 1 (saturated)");
     TEST(out.raw == FX_DEC_N18_4_MAX_RAW, "n18_4 try_from_string overflow saturates to MAX");
 
     /* Saturation: negative overflow */
-    rc = fx_dec_n18_4_try_from_string("-9999999999999.9999", &out);
+    rc = fx_dec_n18_4_try_from_string("-999999999999999.9999", &out);
     TEST(rc == 1, "n18_4 try_from_string negative overflow == 1 (saturated)");
     TEST(out.raw == FX_DEC_N18_4_MIN_RAW, "n18_4 try_from_string negative overflow saturates to MIN");
 }
